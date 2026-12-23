@@ -46,4 +46,6 @@ def main(argv=None):
 
     window = MainWindow()
     window.show()
+    from .updates import show_result
+    show_result(window)
     return app.exec()

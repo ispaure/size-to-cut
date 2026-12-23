@@ -25,7 +25,7 @@ ROOT_ENTRIES = {
     "AGENTS.md", "README.md", "build-project.json", "build-tests.json",
     "pyproject.toml", "uv.lock", "launch_config.ini",
     "LaunchSizeToCut_MAC.command", "LaunchSizeToCut_WIN.bat", "LaunchSizeToCut_LINUX_UV.sh",
-    "docs", "manager", "src", "tests", "vendor",
+    "docs", "manager", "src", "templates", "tests", "vendor",
 }
 PYTHON_FOLDERS = ("src", "manager", "tests")
 
@@ -59,7 +59,7 @@ class DescriptorTests(unittest.TestCase):
 
     def test_what_the_app_and_its_tests_run_is_captured(self):
         # build-project.json is never captured unless listed: these tests read it.
-        for path in ("build-project.json", "build-tests.json", "src/launch.py", "src/size_to_cut", "tests/run_tests.py", "manager/manager_helpers.py",
+        for path in ("build-project.json", "build-tests.json", "src/launch.py", "src/size_to_cut", "templates/cards/christmas.json", "tests/run_tests.py", "manager/manager_helpers.py",
                      "launch_config.ini", "pyproject.toml", "uv.lock", ".python-version",
                      "vendor/commonUtils/__init__.py", "vendor/commonUtils/launchers/LaunchPythonProject_MAC.command"):
             with self.subTest(path):

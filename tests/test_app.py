@@ -10,7 +10,7 @@ from pathlib import Path
 from tests import support
 from size_to_cut import APP_NAME
 from size_to_cut.app import create_application
-from size_to_cut.window import PLACEHOLDER, MainWindow
+from size_to_cut.window import MainWindow
 
 LAUNCH = support.SOURCE_ROOT / "launch.py"
 
@@ -42,11 +42,50 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(self.window.windowTitle(), "Size to Cut")
         self.assertEqual(self.app.applicationName(), APP_NAME)
 
-    def test_placeholder_says_what_the_app_is_for(self):
-        placeholder = self.window.centralWidget()
-        self.assertEqual(placeholder.objectName(), "placeholder")
-        self.assertEqual(placeholder.text(), PLACEHOLDER)
-        self.assertIn("Cricut templates", placeholder.text())
+    def test_card_editor(self):
+        self.assertGreaterEqual(self.window.gallery.count(), 20)
+        self.assertTrue(self.window.export_button.isEnabled())
+        self.window.fold.setCurrentIndex(1)
+        self.assertFalse(self.window.export_button.isEnabled())
+        self.window.sheet.setCurrentIndex(1)
+        self.assertTrue(self.window.export_button.isEnabled())
+        self.window.view_inside()
+        self.assertEqual(self.window.preview.opening, 100)
+
+    def test_select_edit_filter_and_restore(self):
+        editor = self.window
+        editor.search.setText("evergreen")
+        self.assertEqual(editor.count.text(), "1 design")
+        editor.gallery.setCurrentRow(3)
+        editor.name.setText("Alice")
+        editor.greeting.clear()
+        editor.message.setPlainText("See you soon!")
+        editor.scale.setValue(68)
+        editor.color("insert", "#482043")
+        saved = editor.card
+        self.assertEqual(saved.design, "fir")
+        editor.level.setCurrentIndex(3)
+        self.assertEqual(editor.count.text(), "0 designs")
+        editor.reset()
+        editor.load(saved)
+        self.assertEqual(editor.card, saved)
+        self.assertEqual(editor.name.text(), "Alice")
+        self.assertEqual(editor.scale.value(), 68)
+        self.assertEqual(editor.preview.card, saved)
+        self.assertFalse(editor.gallery.isRowHidden(editor.gallery.currentRow()))
+
+    def test_preview_renders_both_folds_and_layout(self):
+        self.window.show()
+        self.window.fold.setCurrentIndex(1)
+        views = []
+        for position in (0, 23, 50, 77, 100):
+            self.window.opening.setValue(position)
+            views.append(self.window.preview.grab().toImage())
+        self.window.switch(True)
+        views.append(self.window.preview.grab().toImage())
+        for before, after in zip(views, views[1:]):
+            self.assertFalse(before.isNull())
+            self.assertNotEqual(before, after)
 
     def test_shows_offscreen(self):
         self.window.show()

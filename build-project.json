@@ -15,7 +15,7 @@
     {
       "id": "sizetocut",
       "label": "Size to Cut tests",
-      "description": "The offscreen window and launch smoke, the launchers and launch_config.ini, the descriptor and the layout",
+      "description": "Card designs, exports, presets, offscreen editing, launch smoke, launchers and project layout",
       "tier": "integration",
       "platforms": [
         "host"
@@ -60,6 +60,7 @@
     "source": [
       "build-project.json",
       "build-tests.json",
+      "README.md",
       "pyproject.toml",
       "uv.lock",
       ".python-version",
@@ -68,12 +69,16 @@
       "LaunchSizeToCut_WIN.bat",
       "LaunchSizeToCut_LINUX_UV.sh",
       "src",
+      "templates/cards",
       "manager",
       "tests",
       "vendor/commonUtils/LICENSE.md",
       "vendor/commonUtils/__init__.py",
       "vendor/commonUtils/launchers",
       "vendor/commonUtils/filesystem",
+      "vendor/commonUtils/ui",
+      "vendor/commonUtils/search",
+      "vendor/commonUtils/integrations",
       "vendor/commonUtils/persistence",
       "vendor/commonUtils/runtime"
     ],
@@ -95,11 +100,46 @@
           "effect": "test",
           "timeout": 300
         }
+      ],
+      "Package": [
+        {
+          "id": "release-zip",
+          "argv": [
+            "{project}/.venv/bin/python",
+            "-B",
+            "manager/package.py",
+            "{project}",
+            "{output}/release.zip"
+          ],
+          "environment": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "effect": "build",
+          "timeout": 240,
+          "artifacts": [
+            "release.zip"
+          ]
+        }
+      ],
+      "Verify Release": [
+        {
+          "id": "verify-release",
+          "argv": [
+            "{project}/.venv/bin/python",
+            "-B",
+            "manager/verify_release.py",
+            "{project}"
+          ],
+          "environment": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "effect": "test",
+          "timeout": 600
+        }
       ]
     },
     "excluded": [
       "AGENTS.md",
-      "README.md",
       "docs",
       "vendor/commonUtils"
     ]

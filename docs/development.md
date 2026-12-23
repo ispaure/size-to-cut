@@ -58,7 +58,11 @@ finds the submodule, creates the per-user folder and points commonUtils' own sto
 | `size_to_cut/__init__.py` | Name, Manager project ID and version. |
 | `size_to_cut/environment.py` | Checkout paths, the import path and the per-user folder (`SIZETOCUT_USER_FOLDER` replaces it in tests). |
 | `size_to_cut/app.py` | `main()`: the `QApplication`, the main window and `--smoke`. |
-| `size_to_cut/window.py` | The main window, for now a placeholder. |
+| `size_to_cut/window.py`, `gallery.py`, `style.py` | Editor, picker, form and painted icons. |
+| `size_to_cut/cards.py` | Card dimensions, storage and catalogue loading. |
+| `size_to_cut/motifs.py`, `geometry.py` | Template primitives and physical cut, pen and score paths. |
+| `size_to_cut/preview.py`, `export.py` | Projected panels, cut layout, SVG, CSV, printable PDF and assembly notes. |
+| `size_to_cut/updates.py` | On-demand update check, verified staging and launcher restart. |
 
 Dependencies are pinned in `pyproject.toml` (Python `==3.12.2`, `PySide6==6.12.0`, as the other
 apps) and locked in `uv.lock`. After changing them, run `uv lock` and commit both files.
@@ -83,21 +87,64 @@ apps) and locked in `uv.lock`. After changing them, run `uv lock` and commit bot
 `tests/run_tests.py` runs a test folder with the Manager's `reporting.run_suite` and writes the
 JUnit and JSON reports the Manager reads. `manager/manager_helpers.py` is the Manager's
 documented bootstrap that finds those helpers: the running Manager's inside a run, else
-`../build-deployment-manager`. Outside the Manager, in a checkout where nothing should skip:
-
-```sh
-.venv/bin/python -B tests/run_tests.py tests --fail-on-skip
-```
+`../build-deployment-manager`. Use the Manager for every test run.
 
 | Test module | Checks |
 | --- | --- |
 | `test_app.py` | The main window offscreen; `src/launch.py --smoke` exits 0; bytecode goes to the per-user folder. |
+| `test_cards.py` | Cut spacing, sizes, moving hinges, SVG operations, printable inserts and preset storage. |
+| `test_release.py` | Update controls, version ordering, ZIP contents, bad assets and an isolated upgrade. |
 | `test_environment.py` | The per-user folder on each system; `commonUtils` is the vendored copy. |
 | `test_launchers.py` | `launch_config.ini` against the shared launchers; the wrappers; CRLF in the `.bat`; `bash -n`. |
 | `test_project.py` | The descriptor; no undefined names in any Python file (`step_names`); `run_suite`'s skip policy; and, in a checkout only, the root's entries, the submodule and `source_coverage`. |
+
+## Card templates
+
+Add a unique ID to `templates/cards/christmas.json` with a title, level, two palette names
+and a list of closed apertures on a 100 × 100 grid. See `motifs.shape` for the vocabulary.
+A path uses space-separated absolute M, L, C or Q commands. A ring rotates its shapes around
+(50, 50). Separate all contours to leave paper bridges. The editor uniformly fits each design
+and reserves space for the pen greeting. Tests check separation and insert clearance. Trial-cut
+new motifs on the intended cardstock, especially at small scales.
+
+## Release a ZIP
+
+The Manager presets on this Mac are **Test**, **Package** and **Verify Release**. On another
+Mac, use step 4 above to save each preset with its matching operation name. The release host
+uses the macOS project interpreter. No signing or device configuration is required.
+
+1. Update the version in `src/size_to_cut/__init__.py` and `pyproject.toml`, refresh `uv.lock`,
+   commit and check that the working tree and pinned submodule are clean.
+2. Run these commands in order. Stop on any failure.
+
+   ```sh
+   BM=~/GIT/build-deployment-manager/.venv/bin/build-manager
+   run_manager() { env -u CLAUDE_CODE_MESSAGING_TOKEN PYTHONDONTWRITEBYTECODE=1 "$BM" "$@" --project io.github.ispaure.sizetocut; }
+   run_manager check-project --strict
+   run_manager start --preset Test
+   run_manager start --preset Package
+   ```
+
+   The Package step takes the runtime files from the Manager capture, verifies the checkout,
+   creates a single-root ZIP with a commit and SHA-256 file manifest, then smoke-tests an
+   extracted copy. The run folder in the Manager result holds `artifacts/release.zip`.
+3. Publish the tested commit and a new stable tag (`vX.Y.Z`) to GitHub. Create a release
+   for the tag with **release.zip** attached. For example with the GitHub CLI, set
+   `TAG` to the new tag and `RUN` to the Package run directory, then run
+
+   ```sh
+   git tag "$TAG"
+   git push --atomic origin main "$TAG"
+   gh release create "$TAG" "$RUN/artifacts/release.zip" --verify-tag --generate-notes
+   run_manager start --preset "Verify Release"
+   ```
+
+   Verification downloads the public asset with the updater, checks GitHub's SHA-256 and
+   the embedded manifest against HEAD, and runs the platform launcher with `--smoke` in a
+   temporary installation. Never replace a published tag to correct a release.
 
 ## Not covered yet
 
 - The Windows and Linux launchers have only been checked statically (CRLF, `bash -n`, the same
   structure as the other apps' launchers), not run on those systems.
-- There is no packaging or release operation, and no license has been chosen yet.
+- Physical cut quality depends on blade, material and scale. No project license has been chosen yet.

@@ -1,0 +1,84 @@
+[
+  {"id":"alpine","title":"Alpine Night","level":"Detailed","colors":["Ivory","Pine"],"shapes":[
+    ["moon",47,15,12],["star",70,15,6],["star",18,32,5],["star",88,38,4],
+    ["snow",[12,48,1.5],[29,23,1.5],[57,6,1.4],[59,28,1.4],[81,24,1.5],[26,42,1.4],[53,42,1.6],[95,50,1.4]],
+    ["tree",36,30,47,29],["tree",66,23,51,28],["tree",12,55,21,14],["tree",89,53,20,14],
+    ["path","M 1 80 Q 23 78 44 85 Q 68 95 90 87 Q 52 109 1 80"],
+    ["path","M 44 81 Q 75 73 99 80 Q 75 90 44 81"]]},
+  {"id":"bauble","title":"Ribbon Bauble","level":"Simple","colors":["Berry","Ivory"],"shapes":[
+    ["oval",50,61,33,33],["box",43,18,14,7],
+    ["path","M 47 15 C 20 16 20 -11 47 15"],["path","M 53 15 C 80 16 80 -11 53 15"]]},
+  {"id":"frost","title":"First Frost","level":"Intricate","colors":["Midnight","White"],"shapes":[
+    ["star",50,50,12,6,0.6],["ring",6,["path","M 48 35 L 48 28 L 38 20 L 38 15 L 48 23 L 48 12 L 50 3 L 52 12 L 52 23 L 62 15 L 62 20 L 52 28 L 52 35"],
+      ["path","M 56 35 L 60 26 L 65 24 L 65 30"],["oval",69,17,1.8,1.8]]]},
+  {"id":"fir","title":"Evergreen","level":"Simple","colors":["Ivory","Pine"],"shapes":[
+    ["tree",50,5,90,79]]},
+  {"id":"village","title":"Snow Village","level":"Detailed","colors":["Pine","Gold"],"shapes":[
+    ["star",40,15,10],["moon",81,19,13],["snow",[18,24,2],[52,30,1.6],[63,13,1.5],[86,40,1.5]],
+    ["tree",13,39,45,23],["tree",88,49,35,19],
+    ["path","M 23 60 L 47 37 L 57 46 L 57 37 L 63 37 L 63 52 L 72 60 L 63 60 L 47 46 L 32 60"],
+    ["box",31,64,11,18],["box",46,64,7,7],["box",57,64,7,7],["box",46,75,7,7],["box",57,75,7,7],
+    ["path","M 5 88 Q 50 83 95 88 Q 46 101 5 88"]]},
+  {"id":"wreath","title":"Winter Wreath","level":"Intricate","colors":["Blush","Berry"],"shapes":[
+    ["ring",12,["oval",44,11,3.8,8, -36],["oval",54,24,3.6,6.7,42],["oval",56,8,2.2,2.2]],["star",50,50,15,5,0.48]]},
+  {"id":"gift","title":"Gift Box","level":"Simple","colors":["Ivory","Berry"],"shapes":[
+    ["box",13,34,33,12],["box",54,34,33,12],["box",17,51,29,39],["box",54,51,29,39],
+    ["path","M 47 29 C 4 32 25 -15 47 29"],["path","M 53 29 C 96 32 75 -15 53 29"]]},
+  {"id":"candle","title":"Candlelight","level":"Detailed","colors":["Midnight","Gold"],"shapes":[
+    ["path","M 52 5 C 56 19 68 27 50 38 Q 33 32 52 5"],["box",37,42,26,43],
+    ["path","M 16 89 L 84 89 L 74 96 L 26 96"],["star",23,26,7],["star",79,18,6],["star",83,45,4],
+    ["oval",24,71,5,13,-35],["oval",76,71,5,13,35],["snow",[11,51,2],[70,34,1.7],[33,10,1.7]]]},
+  {"id":"stocking","title":"Stocking","level":"Simple","colors":["Berry","Blush"],"shapes":[
+    ["box",35,7,48,16],["path","M 40 28 L 78 28 L 78 67 Q 78 78 67 83 L 42 94 C 13 103 1 72 28 62 L 40 57"]]},
+  {"id":"north","title":"North Star","level":"Simple","colors":["Midnight","Gold"],"shapes":[
+    ["star",50,50,47,8,0.36]]},
+  {"id":"bells","title":"Jingle Bell","level":"Detailed","colors":["Pine","Ivory"],"shapes":[
+    ["oval",50,12,6,6],["path","M 14 75 C 38 56 15 24 50 22 C 85 24 62 56 86 75"],
+    ["path","M 40 80 L 60 80 C 60 96 40 96 40 80"],["star",14,28,7],["star",85,40,8],
+    ["snow",[25,14,2],[75,16,2],[14,48,2],[90,59,2],[72,88,2],[27,85,2]]]},
+  {"id":"lace","title":"Star Lace","level":"Intricate","colors":["Ivory","Berry"],"shapes":[
+    ["ring",8,["star",50,12,9],["star",61,23,5],["oval",50,30,2,4],["oval",67,9,1.8,1.8]],
+    ["star",50,50,13,8,0.6]]},
+  {"id":"mitten","title":"Wool Mitten","level":"Simple","colors":["Sage","Midnight"],"shapes":[
+    ["path","M 33 71 L 15 42 Q 12 26 25 32 L 35 43 L 35 23 C 35 -3 80 -3 80 23 L 80 53 L 72 71"],
+    ["box",30,76,45,16]]},
+  {"id":"forest","title":"Fir Forest","level":"Intricate","colors":["Pine","Ivory"],"shapes":[
+    ["tree",50,3,25,19],["tree",35,34,25,19],["tree",65,34,25,19],["tree",20,66,25,19],["tree",50,66,25,19],["tree",80,66,25,19],
+    ["star",20,27,6],["star",80,27,6],["star",50,46,5],["star",35,78,4],["star",65,78,4],
+    ["snow",[11,48,1.8],[24,60,1.8],[50,59,1.8],[88,48,1.8],[76,60,1.8],[32,13,2],[68,13,2],[35,91,2],[65,91,2]]]},
+  {"id":"snowman","title":"Snow Friend","level":"Detailed","colors":["Midnight","White"],"shapes":[
+    ["box",38,3,24,11],["box",29,17,42,4],["oval",50,37,14,13],
+    ["path","M 38 54 Q 50 58 62 54 C 90 108 10 108 38 54"],["star",18,32,6],["star",83,18,6],
+    ["path","M 28 63 L 10 49 L 12 46 L 20 52 L 20 44 L 24 44 L 24 55 L 30 60"],
+    ["path","M 72 63 L 90 49 L 88 46 L 80 52 L 80 44 L 76 44 L 76 55 L 70 60"],
+    ["snow",[17,76,2],[85,77,2],[81,34,1.6],[11,17,1.6]]]},
+  {"id":"heart","title":"Warm Wishes","level":"Simple","colors":["Ivory","Berry"],"shapes":[
+    ["path","M 50 90 C 42 77 6 54 6 33 C 6 8 33 2 50 25 C 67 2 94 8 94 33 C 94 54 58 77 50 90"]]},
+  {"id":"poinsettia","title":"Poinsettia","level":"Intricate","colors":["Ivory","Berry"],"shapes":[
+    ["oval",50,50,6,6],["ring",8,["path","M 50 39 Q 36 23 50 2 Q 64 23 50 39"],["oval",62,21,2.8,7,22.5],["oval",66,11,1.5,1.5]]]},
+  {"id":"peaks","title":"Silent Peaks","level":"Detailed","colors":["Sage","Pine"],"shapes":[
+    ["moon",51,17,12],["star",73,26,6],["star",22,20,4],
+    ["path","M 2 75 L 32 33 L 43 49 L 36 57 L 31 50 L 15 75"],
+    ["path","M 27 75 L 58 35 L 86 75 L 71 75 L 57 53 L 40 75"],
+    ["tree",91,42,24,13],["path","M 9 81 L 93 81 L 76 86 L 25 86"],["box",36,90,27,3],
+    ["snow",[13,40,1.6],[86,9,2],[31,9,1.6]]]},
+  {"id":"angel","title":"Paper Angel","level":"Detailed","colors":["Berry","Gold"],"shapes":[
+    ["oval",50,20,10,10],["path","M 50 34 L 77 91 Q 50 98 23 91"],
+    ["path","M 37 45 C 15 4 -12 54 30 62"],["path","M 63 45 C 85 4 112 54 70 62"],
+    ["star",19,16,6],["star",81,16,6],["star",11,78,5],["star",89,78,5],["snow",[34,28,1.6],[66,28,1.6]]]},
+  {"id":"sprig","title":"Pine Sprig","level":"Detailed","colors":["Blush","Pine"],"shapes":[
+    ["oval",50,16,5,13],["oval",34,30,5,13,-45],["oval",66,30,5,13,45],
+    ["oval",31,49,6,16,-50],["oval",69,49,6,16,50],["oval",28,70,6,18,-55],["oval",72,70,6,18,55],
+    ["box",48,34,4,62],["snow",[10,51,2.5],[90,51,2.5],[25,88,2.5],[75,88,2.5]]]},
+  {"id":"garland","title":"Three Wishes","level":"Intricate","colors":["Midnight","Blush"],"shapes":[
+    ["box",16,13,3,32],["box",48.5,3,3,55],["box",81,9,3,29],["oval",17.5,62,13,13],["oval",50,79,16,16],["oval",82.5,55,13,13],
+    ["star",32,26,6],["star",65,41,7],["star",82,81,6],["star",12,88,4],
+    ["snow",[5,39,1.6],[27,11,1.6],[37,43,1.5],[61,18,2],[93,28,1.6],[72,9,1.5],[30,80,1.6],[73,92,1.5],[92,75,1.5],[36,54,1.5],[70,68,1.6]]]},
+  {"id":"ginger","title":"Gingerbread","level":"Simple","colors":["Gold","Ivory"],"shapes":[
+    ["path","M 40 34 C 19 -4 81 -4 60 34 L 83 29 C 101 26 102 48 86 50 L 68 52 L 82 78 C 91 95 67 100 60 87 L 50 71 L 40 87 C 33 100 9 95 18 78 L 32 52 L 14 50 C -2 48 -1 26 17 29"]]},
+  {"id":"orbit","title":"Celestial","level":"Intricate","colors":["Pine","Gold"],"shapes":[
+    ["moon",52,50,23],["star",62,44,9],["ring",12,["star",50,10,6],["oval",60,13,1.8,1.8]]]},
+  {"id":"quilt","title":"Nordic Quilt","level":"Intricate","colors":["Berry","White"],"shapes":[
+    ["ring",4,["path","M 50 4 L 60 17 L 50 34 L 40 17"],["star",79,21,11,4,0.47],["box",63,29,6,6],["box",69,38,5,5],["box",61,21,4,4],["oval",65,9,2,2]],
+    ["star",50,50,11,4,0.5]]}
+]
