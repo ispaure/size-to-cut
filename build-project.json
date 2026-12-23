@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "adapter_api": 1,
+  "buildkit_api": "1.0",
+  "project_id": "io.github.ispaure.sizetocut",
+  "name": "Size to Cut",
+  "results": "tmp/build-manager/runs",
+  "test_evidence": [
+    "tmp/evidence"
+  ],
+  "layout": {
+    "upstream": []
+  },
+  "test_suites": [
+    {
+      "id": "sizetocut",
+      "label": "Size to Cut tests",
+      "description": "The offscreen window and launch smoke, the launchers and launch_config.ini, the descriptor and the layout",
+      "tier": "integration",
+      "platforms": [
+        "host"
+      ],
+      "operations": [
+        "Test"
+      ]
+    }
+  ],
+  "test_route": {
+    "group": "validation",
+    "runner": [
+      "-B",
+      "tests/run_tests.py",
+      "{directory}"
+    ],
+    "report_args": [
+      "--suite",
+      "{suite}",
+      "--junit",
+      "{junit}",
+      "--json",
+      "{json}"
+    ],
+    "interpreters": {
+      "project": {
+        "darwin": "{project}/.venv/bin/python",
+        "linux": "{project}/.venv/bin/python",
+        "win32": "{project}/.venv/Scripts/python.exe"
+      }
+    },
+    "environment": {
+      "QT_QPA_PLATFORM": "offscreen",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "skipped_tests": "fail",
+    "expected_skips": [
+      "^not a Git checkout \\(a Build Manager source capture\\)$"
+    ]
+  },
+  "commands": {
+    "source": [
+      "build-tests.json",
+      "pyproject.toml",
+      "uv.lock",
+      ".python-version",
+      "launch_config.ini",
+      "LaunchSizeToCut_MAC.command",
+      "LaunchSizeToCut_WIN.bat",
+      "LaunchSizeToCut_LINUX_UV.sh",
+      "src",
+      "manager",
+      "tests",
+      "vendor/commonUtils/LICENSE.md",
+      "vendor/commonUtils/__init__.py",
+      "vendor/commonUtils/launchers",
+      "vendor/commonUtils/persistence",
+      "vendor/commonUtils/runtime"
+    ],
+    "operations": {
+      "Run Smoke": [
+        {
+          "id": "launch-smoke",
+          "argv": [
+            "{project}/.venv/bin/python",
+            "-B",
+            "src/launch.py",
+            "--smoke"
+          ],
+          "environment": {
+            "QT_QPA_PLATFORM": "offscreen",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "effect": "test",
+          "timeout": 300
+        }
+      ]
+    },
+    "excluded": [
+      "AGENTS.md",
+      "README.md",
+      "docs",
+      "vendor/commonUtils"
+    ]
+  }
+}

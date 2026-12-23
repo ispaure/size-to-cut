@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "suites": [
+    {
+      "id": "sizetocut",
+      "directory": "tests",
+      "groups": ["validation", "sizetocut"],
+      "interpreter": "project",
+      "timeout": 600
+    }
+  ]
+}
