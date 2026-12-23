@@ -73,6 +73,13 @@ class DescriptorTests(unittest.TestCase):
                     self.assertTrue(captured(step["argv"][2]), step["argv"][2])
                     self.assertEqual(step["environment"]["PYTHONDONTWRITEBYTECODE"], "1")
 
+    def test_run_smoke_keeps_the_per_user_folder_in_its_workspace(self):
+        (step,) = PROJECT["commands"]["operations"]["Run Smoke"]
+        self.assertEqual(step["argv"][2:], ["src/launch.py", "--smoke"])
+        folder = step["environment"]["SIZETOCUT_USER_FOLDER"]
+        self.assertEqual(folder, "{source}/../smoke-user", "never the person's real folder")
+        self.assertEqual(PROJECT["command_storage"]["generated"], {"Run Smoke": ["smoke-user"]})
+
     def test_test_route(self):
         route = PROJECT["test_route"]
         self.assertEqual(route["runner"], ["-B", "tests/run_tests.py", "{directory}"])
