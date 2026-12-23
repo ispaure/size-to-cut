@@ -77,8 +77,9 @@ apps) and locked in `uv.lock`. After changing them, run `uv lock` and commit bot
   `skipped_tests: fail` fails any skip except those in `expected_skips`: tests that need Git skip
   in a capture, which has no `.git`.
 - **Run Smoke** runs `src/launch.py --smoke` with the same interpreter, with a throwaway
-  per-user folder, `smoke-user/`, beside the capture instead of yours. `command_storage`
-  declares that folder, so the Manager's storage maintenance removes old run workspaces.
+  per-user folder, `smoke-user/`, beside the capture instead of yours. It lives in the run's
+  workspace, so `command_storage`'s limits alone let the Manager's storage maintenance remove
+  old run workspaces.
 - `commands.source` is what captures hold (`build-project.json` too, since the tests read it); `commands.excluded` is what they leave out on purpose.
   Only the commonUtils folders the app, launchers and tests use are captured.
 - There is no `journey`: nothing is delivered. `layout.upstream` is empty: every folder is the

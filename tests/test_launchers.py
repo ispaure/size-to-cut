@@ -78,7 +78,7 @@ class WrapperTests(unittest.TestCase):
         self.assertTrue(data.startswith(b"@echo off\r\n"))
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"), "a line ends in LF alone")
         self.assertTrue(data.endswith(b"\r\n"))
-        # .gitattributes keeps it so in every checkout: tests.test_project.CheckoutTests.
+        # Git checks it out so everywhere: tests.test_project.CheckoutTests.
 
     def test_shell_launchers_are_lf(self):
         for wrapper in SHELL_LAUNCHERS:

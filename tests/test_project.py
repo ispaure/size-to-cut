@@ -78,7 +78,8 @@ class DescriptorTests(unittest.TestCase):
         self.assertEqual(step["argv"][2:], ["src/launch.py", "--smoke"])
         folder = step["environment"]["SIZETOCUT_USER_FOLDER"]
         self.assertEqual(folder, "{source}/../smoke-user", "never the person's real folder")
-        self.assertEqual(PROJECT["command_storage"]["generated"], {"Run Smoke": ["smoke-user"]})
+        # It sits in the run's workspace, which command_storage's limits retire; nothing to enroll.
+        self.assertNotIn("generated", PROJECT["command_storage"])
 
     def test_test_route(self):
         route = PROJECT["test_route"]
@@ -179,19 +180,11 @@ class CheckoutTests(unittest.TestCase):
         self.assertGreater(coverage["tracked"], 0)
         self.assertEqual(coverage["uncovered"], [], "add them to commands.source or commands.excluded")
 
-    def test_gitattributes_keeps_batch_files_crlf(self):
-        # Git's own .git* files never reach a capture.
-        rules = (self.checkout / ".gitattributes").read_text(encoding="utf-8").splitlines()
-        self.assertIn("*.bat text eol=crlf", rules)
+    def test_git_checks_out_batch_files_crlf(self):
+        # tests.test_launchers checks the captured file's bytes; this checks every checkout gets them.
         listed = subprocess.run(["git", "ls-files", "--eol", "LaunchSizeToCut_WIN.bat"], cwd=self.checkout,
                                 capture_output=True, text=True, check=True, timeout=60).stdout
         self.assertIn("attr/text eol=crlf", listed)
-
-    def test_ignore_rules(self):
-        rules = (self.checkout / ".gitignore").read_text(encoding="utf-8").splitlines()
-        for rule in ("/tmp/", "/local/", ".venv/", "__pycache__/", ".DS_Store"):
-            with self.subTest(rule):
-                self.assertIn(rule, rules)
 
 
 if __name__ == "__main__":

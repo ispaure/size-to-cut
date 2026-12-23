@@ -145,11 +145,6 @@
     ]
   },
   "command_storage": {
-    "generated": {
-      "Run Smoke": [
-        "smoke-user"
-      ]
-    },
     "keep": 3,
     "age_days": 1,
     "keep_completed": 2
