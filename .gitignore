@@ -1,0 +1,12 @@
+# Everything temporary or generated: Manager runs, build trees, caches, evidence, scratch
+/tmp/
+
+# Inputs supplied on this machine, never committed (this project needs none yet)
+/local/
+
+# The launchers' uv environment and stray bytecode
+.venv/
+__pycache__/
+
+# Operating system files
+.DS_Store

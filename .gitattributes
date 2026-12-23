@@ -1,0 +1,2 @@
+# cmd.exe can fail to resolve CALL :label in LF-only batch files: keep them CRLF.
+*.bat text eol=crlf
