@@ -57,7 +57,6 @@ TEMPLATES = list(catalogue())
 DESIGNS = {item["id"]: item for item in TEMPLATES}
 BORDERS = ("No border", "Starlight", "Laurel", "Stitched")
 FONTS = ("Classic", "Italic", "Modern")
-PRINT_SIZES = ("Match sheet", "Letter", "A4")
 INSET = 5  # Clearance around each insert
 TUCK = 3   # Shorten the inner leaf so it clears the spine
 
@@ -77,19 +76,14 @@ class Card:
     score: bool = False
     pair_inserts: bool = True
     copies: int = 1
-    handwrite: bool = True
-    name: str = ""
-    message: str = "Wishing you peace and joy\nthis holiday season."
-
     border: str = BORDERS[0]
     flap_design: str = "north"
     font: str = FONTS[0]
-    print_size: str = PRINT_SIZES[0]
 
     def __post_init__(self):
         for field, options in ((self.design, DESIGNS), (self.flap_design, DESIGNS),
                                (self.insert_stock, INSERT_STOCKS), (self.size, SIZES), (self.sheet, SHEETS), (self.font, FONTS),
-                               (self.border, BORDERS), (self.print_size, PRINT_SIZES)):
+                               (self.border, BORDERS)):
             if not isinstance(field, str) or field not in options:
                 raise ValueError("Unknown card setting")
         for color in (self.paper, self.insert):
@@ -99,22 +93,15 @@ class Card:
             raise ValueError("Invalid motif size")
         if type(self.copies) is not int or not 1 <= self.copies <= 100:
             raise ValueError("Invalid card quantity")
-        if any(type(flag) is not bool for flag in (self.trifold, self.slots, self.handwrite,
+        if any(type(flag) is not bool for flag in (self.trifold, self.slots,
                                                     self.score, self.pair_inserts)):
             raise ValueError("Invalid construction")
-        for value, limit in ((self.greeting, 40), (self.name, 3200), (self.message, 400)):
-            if not isinstance(value, str) or len(value) > limit or "\0" in value:
-                raise ValueError("Invalid card text")
-
-    @property
-    def recipients(self):
-        if self.handwrite:
-            return ("",)
-        return tuple(part.strip() for part in self.name.splitlines() if part.strip()) or ("",)
+        if not isinstance(self.greeting, str) or len(self.greeting) > 40 or "\0" in self.greeting:
+            raise ValueError("Invalid greeting")
 
     @property
     def quantity(self):
-        return self.copies * len(self.recipients)
+        return self.copies
 
     @property
     def spare(self):
@@ -131,12 +118,6 @@ class Card:
     @property
     def front_stock(self):
         return "White Dove" if self.sheet == LETTER and self.paper.lower() == "#ffffff" else OTHER
-
-    @property
-    def printer(self):
-        if self.print_size == "Match sheet":
-            return "A4" if self.sheet.startswith("A4") else "Letter"
-        return self.print_size
 
     @property
     def template(self):
@@ -184,17 +165,32 @@ def load_presets(path: Path | None = None):
     if not file.exists():
         return {}
     data = json.loads(file.read_text("utf-8"))
-    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cards"), dict):
+    if not isinstance(data, dict) or data.get("version") not in (1, 2) or not isinstance(data.get("cards"), dict):
         raise ValueError("Unsupported preset file")
-    # Original presets printed their inside text. Keep that choice when loading them.
-    legacy = {"handwrite": False, "score": True, "pair_inserts": False, "insert_stock": OTHER}
-    return {name: Card(**{**legacy, **fields}) for name, fields in data["cards"].items()}
+    cards = {}
+    for name, fields in data["cards"].items():
+        if not isinstance(fields, dict):
+            raise ValueError("Invalid preset")
+        if data["version"] == 1:
+            # A previously drawn greeting must never silently become a blade cut.
+            for key in ("name", "message", "handwrite", "print_size", "greeting"):
+                fields.pop(key, None)
+            fields = {"score": True, "pair_inserts": False, "insert_stock": OTHER, **fields}
+        cards[name] = Card(**fields)
+    return cards
 
 
 def write_presets(cards, path: Path | None = None):
-    data = {"version": 1, "cards": {name: asdict(card) for name, card in cards.items()}}
-    payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     file = path or presets_path()
+    data = {"version": 2, "cards": {name: asdict(card) for name, card in cards.items()}}
+    if file.exists():
+        old = json.loads(file.read_text("utf-8"))
+        # Preserve original pen wording and private notes locally during migration.
+        if old.get("version") == 1:
+            data["previous_cards"] = old["cards"]
+        elif "previous_cards" in old:
+            data["previous_cards"] = old["previous_cards"]
+    payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     file.parent.mkdir(parents=True, exist_ok=True)
     output = QSaveFile(str(file))
     if (not output.open(QIODevice.OpenModeFlag.WriteOnly)

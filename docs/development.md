@@ -60,10 +60,11 @@ finds the submodule, creates the per-user folder and points commonUtils' own sto
 | `size_to_cut/app.py` | `main()`: the `QApplication`, the main window and `--smoke`. |
 | `size_to_cut/window.py`, `gallery.py`, `style.py` | Editor, picker, form and painted icons. |
 | `size_to_cut/cards.py` | Card dimensions, storage and catalogue loading. |
-| `size_to_cut/motifs.py`, `geometry.py` | Template primitives and physical cut, pen and score paths. |
+| `size_to_cut/motifs.py`, `geometry.py` | Template primitives and physical cut and score paths. |
 | `size_to_cut/stock.py`, `sheets.py` | Preview colors, favorites and shared sheet packing. |
+| `size_to_cut/stencil.py`, `sampler.py` | Built-in vector capitals, paper bridges and the test coupon. |
 | `size_to_cut/paper.py` | Check the paper left after cutting each panel. |
-| `size_to_cut/preview.py`, `foil.py`, `export.py`, `guide.py` | Projected panels, cut layout, SVG, CSV, printable PDF and offline guides. |
+| `size_to_cut/preview.py`, `foil.py`, `export.py`, `guide.py` | Projected panels, cut layout, SVG, CSV and offline guides. |
 | `size_to_cut/updates.py` | On-demand update check, verified staging and launcher restart. |
 
 Dependencies are pinned in `pyproject.toml` (Python `==3.12.2`, `PySide6==6.12.0`, as the other
@@ -97,8 +98,9 @@ documented bootstrap that finds those helpers: the running Manager's inside a ru
 | `test_app.py` | The main window offscreen; `src/launch.py --smoke` exits 0; bytecode goes to the per-user folder. |
 | `test_preview.py` | Projected inside and outside corners for tucked and taped inserts. |
 | `test_stock.py` | Sheet fit, insert counts, favorites, legacy presets and batch exports. |
+| `test_stencil.py` | Letter centers, clearance, Basic Cut paths and the scrap test. |
 | `test_paper.py` | Disconnected paper, slits and optional borders on the smallest designs. |
-| `test_cards.py` | Cut spacing, sizes, moving hinges, SVG operations, printable inserts and preset storage. |
+| `test_cards.py` | Cut spacing, sizes, moving hinges, SVG operations, stencil inserts and preset storage. |
 | `test_release.py` | Update controls, version ordering, ZIP contents, bad assets and an isolated upgrade. |
 | `test_environment.py` | The per-user folder on each system; `commonUtils` is the vendored copy. |
 | `test_launchers.py` | `launch_config.ini` against the shared launchers; the wrappers; CRLF in the `.bat`; `bash -n`. |
@@ -112,7 +114,7 @@ A path uses space-separated absolute M, L, C or Q commands. A ring rotates its s
 (50, 50) or an explicit center. A mirror reflects across a vertical axis and a row repeats
 at fixed offsets. Stitch designs use a grid of strings with `#` marking each opening.
 Separate all contours to leave paper bridges. The editor uniformly fits each design
-and reserves space for the pen greeting. Tests check separation and insert clearance.
+and reserves space for stencil lettering. Tests check separation and insert clearance.
 Export also checks each cut panel for connected paper at 10 pixels/mm with a simulated
 0.30 mm cut width. It ignores raster specks up to 0.05 mm². This cannot predict tearing. Trial-cut
 new motifs on the intended cardstock, especially at small scales.

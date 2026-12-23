@@ -59,7 +59,6 @@ class PaperTests(unittest.TestCase):
                     holes = border_cuts(border, leaf.width, card.height)
                     with self.subTest(size=size, border=border, width=leaf.width):
                         self.assertTrue(one_piece(leaf, card.height))
-                        self.assertFalse(leaf.art.intersects(leaf.pen))
                         self.assertFalse(leaf.art.intersects(leaf.slits))
                         for index, hole in enumerate(holes):
                             area = stroke.createStroke(hole)

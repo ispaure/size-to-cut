@@ -7,7 +7,6 @@ import unittest
 from xml.etree import ElementTree as ET
 
 from tests import support
-from PySide6.QtPdf import QPdfDocument
 from size_to_cut.app import create_application
 from size_to_cut.cards import (Card, ESSENTIALS, FOIL, INCH, LETTER, OTHER, SHEETS, SIZES,
                                SMALL, STOCK_SIZES, load_presets)
@@ -29,7 +28,7 @@ class StockTests(unittest.TestCase):
         self.base = Path(folder.name)
 
     def test_default_handwritten(self):
-        card = Card(name="Jane\nAlex", message="Private note")
+        card = Card()
         self.assertEqual((card.front_stock, card.sheet), ("White Dove", LETTER))
         self.assertEqual((card.insert_stock, card.insert_sheet), (ESSENTIALS, SMALL))
         folder = export(card, self.base)
@@ -87,22 +86,12 @@ class StockTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Insert too large"):
             export(Card(size="R30"), self.base)
 
-    def test_batch_print(self):
-        card = Card(handwrite=False, name="A\nB\nC", copies=2)
-        folder = export(card, self.base)
-        pdf = QPdfDocument(None)
-        self.assertEqual(pdf.load(str(folder / "message.pdf")), QPdfDocument.Error.None_)
-        self.assertEqual(pdf.pageCount(), 2)
-        pdf.close()
-        plain = export(replace(card, handwrite=True, copies=1), self.base)
-        self.assertEqual((plain/"cut-only.svg").read_bytes(), (folder/"cut-only.svg").read_bytes())
-
     def test_legacy_presets(self):
         path = self.base/"presets.json"
-        path.write_text('{"version":1,"cards":{"Old":{"sheet":"12 × 12 in","size":"R40"}}}', encoding="utf-8")
+        path.write_text('{"version":1,"cards":{"Old":{"sheet":"12 × 12 in","size":"R40","greeting":"Old pen","name":"Jane","message":"Private note","handwrite":false}}}', encoding="utf-8")
         old = load_presets(path)["Old"]
         self.assertTrue(old.fits and old.score)
-        self.assertFalse(old.handwrite or old.pair_inserts)
+        self.assertFalse(old.greeting or old.pair_inserts)
         self.assertEqual(old.insert_stock, OTHER)
 
     def test_foil_preview_only(self):

@@ -8,6 +8,9 @@ from .cards import Card, LEVELS, SWATCHES, TEMPLATES
 from .geometry import pattern
 from .preview import cover
 from .style import GREEN
+from .sampler import SAMPLE, coupon
+
+ENTRIES = [SAMPLE, *TEMPLATES]
 
 ROLE = Qt.ItemDataRole.UserRole
 
@@ -20,8 +23,7 @@ def sample(template):
 
 class Tile(QStyledItemDelegate):
     def paint(self, p, option, index):
-        item = TEMPLATES[index.row()]
-        card = sample(item)
+        item = ENTRIES[index.row()]
         selected = index == self.parent().currentIndex()
         p.save()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -30,11 +32,16 @@ class Tile(QStyledItemDelegate):
         p.setPen(QPen(QColor(GREEN), 2) if selected else Qt.PenStyle.NoPen)
         p.drawRoundedRect(QRectF(4, 4, 113, 118), 9, 9)
         p.save()
-        scale = 96/card.height
-        p.translate((121-card.width*scale)/2, 15)
-        p.scale(scale, scale)
-        p.fillRect(QRectF(2, 3, card.width, card.height), QColor(0, 0, 0, 24))
-        cover(p, pattern(card).front, card)
+        if item is SAMPLE:
+            p.translate(13, 35)
+            p.fillPath(coupon(), QColor(GREEN))
+        else:
+            card = sample(item)
+            scale = 96/card.height
+            p.translate((121-card.width*scale)/2, 15)
+            p.scale(scale, scale)
+            p.fillRect(QRectF(2, 3, card.width, card.height), QColor(0, 0, 0, 24))
+            cover(p, pattern(card).front, card)
         p.restore()
         font = p.font()
         font.setPixelSize(12)
@@ -61,16 +68,16 @@ class Gallery(QListWidget):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setGridSize(QSize(121, 168))
         self.setItemDelegate(Tile(self))
-        for template in TEMPLATES:
+        for template in ENTRIES:
             item = QListWidgetItem(template["title"], self)
             item.setSizeHint(self.gridSize())
             item.setData(ROLE, template["id"])
             item.setToolTip(template["level"] + " · " + template["title"])
-        self.setCurrentRow(0)
+        self.setCurrentRow(1)
 
     def filter(self, query, level, collection="All"):
         count = 0
-        for i, template in enumerate(TEMPLATES):
+        for i, template in enumerate(ENTRIES):
             keywords = " ".join((template["title"], template["id"], template.get("tags", "")))
             visible = (query.casefold().strip() in keywords.casefold()
                        and (level == 0 or template["level"] == LEVELS[level-1])

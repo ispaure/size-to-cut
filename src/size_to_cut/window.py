@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QPainte
 from PySide6.QtWidgets import (
     QButtonGroup, QColorDialog, QComboBox, QFileDialog, QFrame,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
-    QPlainTextEdit, QPushButton, QSizePolicy, QSlider, QSpinBox, QSplitter, QVBoxLayout, QWidget,
+    QStackedWidget, QPushButton, QSizePolicy, QSlider, QSpinBox, QSplitter, QVBoxLayout, QWidget,
 )
 
 from commonUtils.ui.pyside import resizable_scroll_area
@@ -15,12 +15,13 @@ from commonUtils.ui.pyside.side_pane import PaneWidthStore, fit_splitter_side
 from commonUtils.ui.pyside.wheel_policy import install_value_wheel_policy
 
 from . import APP_NAME, __version__
-from .cards import (BORDERS, COLLECTIONS, FOIL, FONTS, INSERT_STOCKS, LETTER, LEVELS, PRINT_SIZES, SHEETS, SIZES, SWATCHES,
+from .cards import (BORDERS, COLLECTIONS, FOIL, FONTS, INSERT_STOCKS, LETTER, LEVELS, SHEETS, SIZES, SWATCHES,
                     TEMPLATES, Card, load_presets, write_presets)
 from .environment import user_folder
 from .geometry import pattern
 from .export import export
-from .gallery import Gallery, sample
+from .gallery import ENTRIES, Gallery, sample
+from .sampler import NOTES, SAMPLE, coupon, export_sample
 from .preview import Preview
 from .style import STYLE, icon
 from .stock import CRICUT, PACKS, Papers, color_name, stock_label
@@ -110,7 +111,10 @@ class MainWindow(QMainWindow):
         column.addWidget(body, 1)
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.splitter.addWidget(self.library())
-        self.splitter.addWidget(self.canvas())
+        self.views = QStackedWidget()
+        self.views.addWidget(self.canvas())
+        self.views.addWidget(self.test_view())
+        self.splitter.addWidget(self.views)
         self.splitter.setChildrenCollapsible(False)
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setHandleWidth(7)
@@ -118,7 +122,8 @@ class MainWindow(QMainWindow):
         self.gallery_width = fit_splitter_side(
             self.splitter, 0, lambda: 284, store=PaneWidthStore(user_folder() / "panes.json"), key="gallery")
         row.addWidget(self.splitter, 1)
-        row.addWidget(self.inspector())
+        self.controls = self.inspector()
+        row.addWidget(self.controls)
         self.apply(self.card)
 
     def header(self):
@@ -132,9 +137,9 @@ class MainWindow(QMainWindow):
         row.addStretch()
         self.presets = button("Presets", self.open_presets, "library")
         row.addWidget(self.presets)
-        save = button("Save preset", self.save, "save")
-        save.setShortcut(QKeySequence.StandardKey.Save)
-        row.addWidget(save)
+        self.save_button = button("Save preset", self.save, "save")
+        self.save_button.setShortcut(QKeySequence.StandardKey.Save)
+        row.addWidget(self.save_button)
         self.export_button = button("Export files", self.export_files, "export", "primary")
         row.addWidget(self.export_button)
         self.more = button("•••", self.menu, style="text")
@@ -153,7 +158,9 @@ class MainWindow(QMainWindow):
 
     def help(self):
         from .guide import guide
-        if self.card.fits:
+        if self.views.currentIndex():
+            QMessageBox.information(self, "Test cut", NOTES)
+        elif self.card.fits:
             QMessageBox.information(self, "How to make this card", guide(pattern(self.card)))
         else:
             QMessageBox.information(self, "Choose a larger sheet", self.fit.text())
@@ -174,7 +181,7 @@ class MainWindow(QMainWindow):
         self.search.textChanged.connect(self.filter)
         column.addWidget(self.search)
         selectors, choices = box(QHBoxLayout, gap=6)
-        self.collection = combo("Collection", ["All", *COLLECTIONS], self.filter)
+        self.collection = combo("Collection", ["All", *COLLECTIONS, "Tools"], self.filter)
         self.level = combo("Difficulty", ["All levels", *LEVELS], self.filter)
         choices.addWidget(self.collection, 1)
         choices.addWidget(self.level, 1)
@@ -189,12 +196,51 @@ class MainWindow(QMainWindow):
 
     def filter(self):
         count = self.gallery.filter(self.search.text(), self.level.currentIndex(), self.collection.currentText())
-        self.count.setText(f"{count} design" + ("" if count == 1 else "s"))
+        cards = count - int(not self.gallery.isRowHidden(0))
+        self.count.setText("Test cut" if count and not cards else f"{cards} design" + ("" if cards == 1 else "s"))
         self.empty.setVisible(not count)
+
+    def test_view(self):
+        area = resizable_scroll_area(framed=False)
+        board, column = box(name="board", margins=(28, 28, 28, 28), gap=18)
+        area.setWidget(board)
+        column.addWidget(label("Cardstock test cut", "title"))
+        column.addWidget(label("95 × 56 mm   ·   One scrap   ·   Blade only", "muted"))
+        tile = QPixmap(570, 336)
+        tile.fill(QColor("#165746"))
+        painter = QPainter(tile)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.scale(6, 6)
+        painter.fillPath(coupon(), QColor("white"))
+        painter.end()
+        image = label("")
+        image.setPixmap(tile)
+        image.setScaledContents(False)
+        image.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        image.setMaximumSize(570, 336)
+        image.setMinimumSize(570, 336)
+        image.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        column.addWidget(image, 1)
+        text = label(NOTES)
+        text.setWordWrap(True)
+        column.addWidget(text)
+        column.addWidget(button("Back to card", lambda: self.load(self.card)))
+        return area
+
+    def show_test(self, active):
+        self.views.setCurrentIndex(int(active))
+        self.controls.setVisible(not active)
+        self.save_button.setVisible(not active)
+        if active:
+            self.export_button.setEnabled(True)
+            self.export_button.setText("Export test cut")
 
     def select(self, index):
         if index >= 0:
-            chosen = sample(TEMPLATES[index])
+            if ENTRIES[index] is SAMPLE:
+                self.show_test(True)
+                return
+            chosen = sample(ENTRIES[index])
             colors = {} if self.keep_colors.isChecked() else dict(paper=chosen.paper, insert=chosen.insert)
             if colors and self.card.insert_stock == FOIL:
                 colors["insert"] = self.card.insert
@@ -221,7 +267,7 @@ class MainWindow(QMainWindow):
         column.addWidget(switches, 0, Qt.AlignmentFlag.AlignHCenter)
         self.preview = Preview()
         column.addWidget(self.preview, 1)
-        self.legend = label("Solid   Cut      ·      Blue   Score      ·      Pink   Pen", "caption")
+        self.legend = label("Solid   Cut      ·      Blue   Score   ", "caption")
         self.legend.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.legend.hide()
         column.addWidget(self.legend)
@@ -294,7 +340,6 @@ class MainWindow(QMainWindow):
         self.inner = combo("Inner panel design", [item["title"] for item in self.inner_options], self.edit)
         self.border = combo("Cut border", BORDERS, self.edit)
         self.font = combo("Lettering", FONTS, self.edit)
-        self.printer = combo("Printer paper", PRINT_SIZES, self.edit)
         self.mount = combo("Backing", ["Corner slots", "Tape or glue"], self.edit)
         for title, field in (("Finished card", self.size), ("Card sheet", self.sheet), ("Insert paper", self.pack)):
             column.addWidget(label(title))
@@ -387,50 +432,26 @@ class MainWindow(QMainWindow):
         line(column)
         self.crease = combo("Fold lines", ["Crease by hand", "Use scoring tool"], self.edit)
         column.addWidget(self.crease)
-        lettering, row = box(QHBoxLayout)
-        row.addWidget(label("Lettering", "section"))
-        row.addWidget(self.font, 1)
-        column.addWidget(lettering)
-        column.addWidget(label("Front greeting · pen"))
+        column.addWidget(label("Front stencil", "section"))
         self.greeting = QLineEdit()
+        self.greeting.setAccessibleName("Front stencil greeting")
+        self.greeting.setClearButtonEnabled(True)
         self.greeting.setMaxLength(40)
-        self.greeting.setPlaceholderText("Optional · leave blank for blade only")
+        self.greeting.setPlaceholderText("Optional · e.g. Joyeux Noël")
         self.greeting.textChanged.connect(self.edit)
         column.addWidget(self.greeting)
+        column.addWidget(self.font)
+        self.stencil_hint = label("", "muted")
+        self.stencil_hint.setWordWrap(True)
+        column.addWidget(self.stencil_hint)
         inside, row = box(QHBoxLayout)
         row.addWidget(label("Inside message", "section"))
         row.addStretch()
         row.addWidget(button("View inside", self.view_inside, style="text"))
         column.addWidget(inside)
-        self.message_mode = combo("Inside message", ["Handwrite", "Print & trim"], self.edit)
-        column.addWidget(self.message_mode)
-        self.blank_hint = label("Blank inside. No printing or cutting needed for your message.", "muted")
-        self.blank_hint.setWordWrap(True)
-        column.addWidget(self.blank_hint)
-        self.print_fields, inputs = box()
-        column.addWidget(self.print_fields)
-        self.name = QPlainTextEdit()
-        self.name.setAccessibleName("Recipients, one per line")
-        self.name.setFixedHeight(58)
-        self.name.setPlaceholderText("Recipients · one per line")
-        self.name.textChanged.connect(self.edit)
-        inputs.addWidget(self.name)
-        self.batch = label("", "muted")
-        self.batch.setWordWrap(True)
-        inputs.addWidget(self.batch)
-        self.message = QPlainTextEdit()
-        self.message.setAccessibleName("Inside message, up to 400 characters")
-        self.message.setFixedHeight(86)
-        self.message.setPlaceholderText("Your message")
-        self.message.textChanged.connect(self.edit)
-        inputs.addWidget(self.message)
-        tip = label("400 characters max. Clear both fields to skip printing.", "muted")
+        tip = label("Left blank for handwriting. No printer needed.", "muted")
         tip.setWordWrap(True)
-        inputs.addWidget(tip)
-        paper, row = box(QHBoxLayout)
-        row.addWidget(label("Print on"))
-        row.addWidget(self.printer, 1)
-        inputs.addWidget(paper)
+        column.addWidget(tip)
         column.addStretch()
         return area
 
@@ -503,6 +524,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def apply(self, card):
+        self.show_test(False)
         self.card = card
         self.rebuild_stock()
         for field, index in ((self.size, list(SIZES).index(card.size)),
@@ -510,20 +532,14 @@ class MainWindow(QMainWindow):
                              (self.pack, list(INSERT_STOCKS).index(card.insert_stock)),
                              (self.fold, int(card.trifold)), (self.mount, int(not card.slots)),
                              (self.border, BORDERS.index(card.border)),
-                             (self.message_mode, int(not card.handwrite)),
                              (self.crease, int(card.score)), (self.pairs, int(not card.pair_inserts)),
                              (self.inner, next(i for i, t in enumerate(self.inner_options)
                                                if t["id"] == card.flap_design)),
-                             (self.font, FONTS.index(card.font)),
-                             (self.printer, PRINT_SIZES.index(card.print_size))):
+                             (self.font, FONTS.index(card.font))):
             with QSignalBlocker(field):
                 field.setCurrentIndex(index)
         with QSignalBlocker(self.greeting):
             self.greeting.setText(card.greeting)
-        with QSignalBlocker(self.name):
-            self.name.setPlainText(card.name)
-        with QSignalBlocker(self.message):
-            self.message.setPlainText(card.message)
         with QSignalBlocker(self.copies):
             self.copies.setValue(card.copies)
         with QSignalBlocker(self.scale):
@@ -532,33 +548,20 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def edit(self):
-        for field, limit in ((self.name, 3200), (self.message, 400)):
-            if len(field.toPlainText()) > limit:
-                with QSignalBlocker(field):
-                    field.setPlainText(self.card.name if field is self.name else self.card.message)
-                QMessageBox.information(self, "Text too long", f"Please use up to {limit} characters.")
-                return
         self.card = replace(self.card, size=list(SIZES)[self.size.currentIndex()],
                             sheet=list(SHEETS)[self.sheet.currentIndex()], trifold=bool(self.fold.currentIndex()),
                             slots=not self.mount.currentIndex(), scale=self.scale.value(),
                             flap_design=self.inner_options[self.inner.currentIndex()]["id"],
                             border=self.border.currentText(), font=self.font.currentText(),
-                            print_size=self.printer.currentText(), greeting=self.greeting.text(),
-                            handwrite=self.message_mode.currentIndex() == 0,
+                            greeting=self.greeting.text(),
                             copies=self.copies.value(), pair_inserts=self.pairs.currentIndex() == 0,
-                            score=bool(self.crease.currentIndex()),
-                            name=self.name.toPlainText(), message=self.message.toPlainText())
+                            score=bool(self.crease.currentIndex()))
         self.refresh()
 
     def refresh(self):
         card = self.card
-        self.print_fields.setVisible(not card.handwrite)
-        self.blank_hint.setVisible(card.handwrite)
         self.inner_label.setVisible(card.trifold)
         self.inner.setVisible(card.trifold)
-        count = len(card.recipients)
-        self.batch.setVisible(count > 1)
-        self.batch.setText(f"{count} recipients · Preview shows the first name")
         self.sheet.setToolTip(stock_label(card.front_stock))
         self.pack.setToolTip(stock_label(card.insert_stock))
         with QSignalBlocker(self.sheet):
@@ -605,9 +608,12 @@ class MainWindow(QMainWindow):
             hint += "  ·  " + ("2 inserts/sheet" if paired else "1 insert/sheet")
         self.fit.setText(hint)
         self.fit.setStyleSheet("color:#61746d" if card.fits else "color:#ad3c30")
-        self.export_button.setEnabled(card.fits)
-        self.legend.setText("Solid   Cut" + ("   ·   Blue   Score" if card.score else "   ·   Blue   Hand fold")
-                            + ("   ·   Pink   Pen" if not design.pen.isEmpty() else ""))
+        error = design.front.error
+        self.font.setVisible(bool(card.greeting.strip()))
+        self.stencil_hint.setText(error or "Cut as capitals. Paper bridges keep letter centers attached.")
+        self.stencil_hint.setStyleSheet("color:#ad3c30" if error else "")
+        self.export_button.setEnabled(card.fits and not error)
+        self.legend.setText("Solid   Cut" + ("   ·   Blue   Score" if card.score else "   ·   Blue   Hand fold"))
         note = card.fit_error
         if self.preview.flat and card.fits:
             pages = list(sheets(design))
@@ -620,7 +626,7 @@ class MainWindow(QMainWindow):
             note = "Slide to open both folds" if card.trifold else "Slide to open the card"
         if card.insert == card.paper:
             note = "Choose contrasting papers to see the design."
-        self.description.setText(note)
+        self.description.setText(error or note)
 
     def read_presets(self):
         try:
@@ -666,7 +672,7 @@ class MainWindow(QMainWindow):
         self.search.clear()
         self.level.setCurrentIndex(0)
         with QSignalBlocker(self.gallery):
-            self.gallery.setCurrentRow(TEMPLATES.index(card.template))
+            self.gallery.setCurrentRow(ENTRIES.index(card.template))
         self.gallery.scrollToItem(self.gallery.currentItem())
         self.apply(card)
 
@@ -675,6 +681,10 @@ class MainWindow(QMainWindow):
         if not folder:
             return
         try:
+            if self.views.currentIndex():
+                target = export_sample(Path(folder))
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
+                return
             target = export(self.card, Path(folder))
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Cannot export", str(error))

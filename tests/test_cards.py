@@ -10,7 +10,6 @@ from xml.etree import ElementTree as ET
 from tests import support
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainterPathStroker, QTransform
-from PySide6.QtPdf import QPdfDocument
 from PySide6.QtSvg import QSvgRenderer
 from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, FOIL, INSET, LEVELS, SIZES, TEMPLATES, load_presets, write_presets
@@ -56,7 +55,7 @@ class CardTests(unittest.TestCase):
                         self.assertTrue(QRectF(INSET, INSET, *pattern(card).inserts[0])
                                         .contains(front.art.boundingRect()))
                         self.assertFalse(front.art.intersects(front.slits))
-                        self.assertFalse(front.art.intersects(front.pen))
+                        self.assertFalse(front.error)
 
     def test_sheet_rotation_and_folds(self):
         card = Card(sheet="Letter · 8.5 × 11 in")
@@ -73,13 +72,13 @@ class CardTests(unittest.TestCase):
                 self.assertEqual(base[2][1], extra[2][0])
 
     def test_svg_and_materials(self):
-        card = Card(trifold=True, insert_stock=FOIL, sheet="12 × 24 in", greeting="Joyeux Noël!", handwrite=False, score=True, name="Élodie")
+        card = Card(trifold=True, insert_stock=FOIL, sheet="12 × 24 in", greeting="Joyeux Noël!", score=True)
         with tempfile.TemporaryDirectory() as tmp:
             folder = export(card, Path(tmp))
             self.assertNotEqual(folder, export(card, Path(tmp)))
             with (folder / "materials.csv").open(encoding="utf-8") as file:
                 rows = list(csv.DictReader(file))
-            self.assertEqual(len(rows), 3)
+            self.assertEqual(len(rows), 2)
             for row in rows[:2]:
                 file = folder / row["file"]
                 self.assertTrue(QSvgRenderer(str(file)).isValid())
@@ -93,15 +92,12 @@ class CardTests(unittest.TestCase):
             self.assertEqual(paths["Fold-Score"].count("M"), 2)
             self.assertEqual(paths["Slots-Basic-Cut"].count("M"), 8)
             self.assertNotIn("Z", paths["Fold-Score"])
-            self.assertIn("C", paths["Greeting-Pen"])
-            self.assertEqual(paths["Card-Basic-Cut"].count("Z"), len(contours(card.design))+2)
-            pdf = QPdfDocument(None)
-            self.assertEqual(pdf.load(str(folder / "message.pdf")), QPdfDocument.Error.None_)
-            self.assertEqual(pdf.pageCount(), 1)
-            pdf.close()
+            self.assertNotIn("Greeting-Pen", paths)
+            self.assertEqual(paths["Card-Basic-Cut"].count("Z"), pattern(card).openings+1)
+            self.assertFalse((folder/"message.pdf").exists())
 
     def test_minimal_card_without_text(self):
-        card = Card(design="fir", slots=False, greeting="", message="")
+        card = Card(design="fir", slots=False, greeting="")
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
                 export(replace(card, trifold=True), Path(tmp))
@@ -114,7 +110,7 @@ class CardTests(unittest.TestCase):
     def test_preset_roundtrip_and_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "presets.json"
-            cards = {"Noël": Card(trifold=True, insert="#989898", message="a\nb", size="S40")}
+            cards = {"Noël": Card(trifold=True, insert="#989898", greeting="Joyeux Noël", size="S40")}
             write_presets(cards, path)
             self.assertEqual(load_presets(path), cards)
             path.write_text(json.dumps({"version": 1, "cards": {"bad": {"design": "../"}}}))

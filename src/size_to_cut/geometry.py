@@ -1,12 +1,12 @@
 """The preview and the cutting files share the same outlines."""
 from dataclasses import dataclass
 from functools import lru_cache
-import textwrap
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QFont, QPainterPath, QPainterPathStroker, QTransform
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QPainterPath, QPainterPathStroker, QTransform
 
 from .cards import Card, INSET
+from .stencil import stencil
 from .motifs import contours, motif, shape, star
 
 
@@ -18,40 +18,6 @@ def fit(path, box):
     center = box.center()
     return (QTransform().translate(center.x(), center.y()).scale(scale, scale)
             .translate(-bounds.center().x(), -bounds.center().y()).map(path))
-
-
-def lettering(text, box, style="Classic"):
-    font = QFont()
-    if style == "Modern":
-        font.setFamilies(["Avenir Next", "Segoe UI", "DejaVu Sans", "Arial"])
-        font.setStyleHint(QFont.StyleHint.SansSerif)
-    else:
-        font.setFamilies(["Baskerville", "Georgia", "DejaVu Serif", "Times New Roman"])
-        font.setStyleHint(QFont.StyleHint.Serif)
-    font.setPixelSize(120)
-    font.setItalic(style == "Italic")
-    path = QPainterPath()
-    path.setFillRule(Qt.FillRule.WindingFill)
-    for index, line in enumerate(text.splitlines()):
-        row = QPainterPath()
-        row.addText(QPointF(), font, line)
-        path.addPath(row.translated(-row.boundingRect().center().x(), 160*index))
-    return fit(path, box)
-
-
-def inside(card, name):
-    w, h = card.width, card.height
-    text = QPainterPath()
-    if card.handwrite:
-        return text
-    if name:
-        text.addPath(lettering(name, QRectF(.12*w, .26*h, .76*w, .074*h), "Italic"))
-    if card.message.strip():
-        lines = [part for line in card.message.splitlines()
-                 for part in textwrap.wrap(line, width=32) or [""]]
-        height = min(.38, .064 * len(lines)) * h
-        text.addPath(lettering("\n".join(lines), QRectF(.13*w, (.55 if name else .5)*h-height/2, .74*w, height), card.font))
-    return text
 
 
 SLOT_START, SLOT_END = 3, 13
@@ -124,10 +90,11 @@ def fine_detail(key, side):
 class Panel:
     width: float
     art: QPainterPath
-    pen: QPainterPath
+    letters: QPainterPath
     slits: QPainterPath
     openings: int
     fine: bool
+    error: str = ""
 
 
 def panel(card, flap=False):
@@ -135,18 +102,28 @@ def panel(card, flap=False):
     greeting = "" if flap else card.greeting.strip()
     margin = 14 if card.border != "No border" else 0
     span = min(.81*w, w-2*margin)
-    side = min(span, (.61 if greeting else .80)*h, h-2*margin) * card.scale/100
-    center = .425*h if greeting else .5*h
+    left = max(.1*w, margin)
+    letters, error = stencil(greeting, card.font, w-2*left, .245*h)
+    center = .5*h
+    available = min(.80*h, h-2*margin)
+    if not letters.isEmpty():
+        bounds = letters.boundingRect()
+        bottom = min(.88*h, h-margin)
+        letters = letters.translated(w/2-bounds.center().x(), bottom-bounds.bottom())
+        top = max(.10*h, margin)
+        available = letters.boundingRect().top() - 4 - top
+        center = top + available/2
+    side = min(span, available) * card.scale/100
     key = card.flap_design if flap else card.design
     art = fit(motif(key),
               QRectF((w-side)/2, center-side/2, side, side))
     holes = border_cuts(card.border, w, h)
     for hole in holes:
         art.addPath(hole)
-    left = max(.1*w, margin)
-    pen = lettering(greeting, QRectF(left, .775*h, w-2*left, .089*h), card.font)
-    return Panel(w, art, pen, slots(w, h) if card.slots else QPainterPath(),
-                 len(contours(key)) + len(holes), fine_detail(key, side))
+    art.addPath(letters)
+    count = len(contours(key)) + len(holes) + len(letters.toSubpathPolygons())
+    fine = fine_detail(key, side) or (greeting and letters.boundingRect().height() < 8)
+    return Panel(w, art, letters, slots(w, h) if card.slots else QPainterPath(), count, bool(fine), error)
 
 
 class Pattern:
@@ -154,14 +131,12 @@ class Pattern:
         self.card = card
         self.front = panel(card)
         self.extra = panel(card, True) if card.trifold else None
-        self.inside = inside(card, card.recipients[0])
         self.openings = self.front.openings + (self.extra.openings if self.extra else 0)
         self.fine = self.front.fine or bool(self.extra and self.extra.fine)
         self.cut = QPainterPath()
         self.cut.addRect(0, 0, *card.blank)
         self.slits = QPainterPath()
         self.score = QPainterPath()
-        self.pen = self.front.pen.translated(card.folds[-1], 0)
         self.inserts = []
         for x, leaf in ((card.folds[-1], self.front), (0, self.extra)):
             if leaf:

@@ -4,14 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from PySide6.QtCore import QMarginsF, QRectF, Qt
-from PySide6.QtGui import QColor, QPageSize, QPainter, QPdfWriter, QPen
-
-from .cards import INSET, REFERENCES
+from .cards import REFERENCES
 from .guide import guide, illustrated
 from .sheets import sheets
 from .stock import color_name
-from .geometry import inside, pattern
+from .geometry import pattern
 from .paper import one_piece
 
 
@@ -47,54 +44,7 @@ def svg(size, layers):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def print_grid(card):
-    """Leave 7 mm print margins and 3 mm between trimmed inserts."""
-    page = (210, 297) if card.printer == "A4" else (215.9, 279.4)
-    w, h = card.width-2*INSET, card.height-2*INSET
-    choices = []
-    for rotated, (width, height) in enumerate(((w, h), (h, w))):
-        cols = int((page[0]-11) / (width+3))
-        rows = int((page[1]-11) / (height+3))
-        choices.append((cols, rows, bool(rotated)))
-    return max(choices, key=lambda item: item[0]*item[1])
-
-
-def message_pdf(file, design):
-    """Pack one actual-size message panel per recipient without shrinking the type."""
-    card = design.card
-    doc = QPdfWriter(str(file))
-    doc.setResolution(254)
-    doc.setPageSize(QPageSize(QPageSize.PageSizeId.A4 if card.printer == "A4"
-                              else QPageSize.PageSizeId.Letter))
-    doc.setPageMargins(QMarginsF(0, 0, 0, 0))
-    painter = QPainter(doc)
-    if not painter.isActive():
-        raise OSError("Could not open the printable message file")
-    cols, rows, rotated = print_grid(card)
-    w, h = design.inserts[0]
-    dx, dy = (h+3, w+3) if rotated else (w+3, h+3)
-    try:
-        painter.scale(10, 10)
-        painter.setPen(QPen(QColor("#888888"), .15, Qt.PenStyle.DashLine))
-        for index, name in enumerate(card.recipients * card.copies):
-            slot = index % (cols*rows)
-            if index and not slot and not doc.newPage():
-                raise OSError("Cannot write the next page of message.pdf")
-            painter.save()
-            painter.translate(7 + slot%cols*dx, 7 + slot//cols*dy)
-            if rotated:
-                painter.translate(h, 0)
-                painter.rotate(90)
-            painter.drawRect(QRectF(0, 0, w, h))
-            painter.translate(-INSET, -INSET)
-            painter.fillPath(inside(card, name), QColor("#233531"))
-            painter.restore()
-    finally:
-        painter.end()
-
-
 def write_files(folder, design):
-    card = design.card
     pages = list(sheets(design))
     with (folder / "materials.csv").open("w", newline="", encoding="utf-8") as out:
         writer = csv.writer(out)
@@ -105,13 +55,6 @@ def write_files(folder, design):
             writer.writerow([page.filename, page.material, page.color, *[round(n, 3) for n in page.size],
                              page.pieces*page.repeats, page.repeats, page.pieces, color_name(page.color),
                              page.stock, page.sheet, REFERENCES.get(page.stock, "")])
-        if not design.inside.isEmpty():
-            message_pdf(folder / "message.pdf", design)
-            cols, rows, _ = print_grid(card)
-            capacity = cols*rows
-            writer.writerow(["message.pdf", "Print and trim", "#ffffff",
-                             *[round(n, 3) for n in design.inserts[0]], card.quantity,
-                             (card.quantity+capacity-1)//capacity, capacity, "White", "Printer paper", card.printer, ""])
     (folder / "Instructions.txt").write_text(guide(design), encoding="utf-8")
     (folder / "Start here.html").write_text(illustrated(design, pages), encoding="utf-8")
 
@@ -120,6 +63,8 @@ def export(card, destination: Path):
     if not card.fits:
         raise ValueError(card.fit_error)
     design = pattern(card)
+    if design.front.error:
+        raise ValueError(design.front.error)
     for side, leaf in (("Front", design.front), ("Inner panel", design.extra)):
         if leaf and not one_piece(leaf, card.height):
             raise ValueError(f"{side} may contain a loose piece. Increase the design size "

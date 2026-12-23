@@ -75,15 +75,23 @@ and shine are estimates. **Other** uses the selected card sheet
 size and includes Cricut sampler swatches. A tri-fold takes two inserts, one for the cover
 and one slightly narrower for the short panel. Fold the short panel inward first.
 
-### Optional tools and messages
+### Stencil greetings and the paper test
 
-- Adding a front greeting or choosing a scoring tool replaces **cut-only.svg** with
-  **card.svg**. Set the greeting to **Pen** for outline lettering and blue folds to **Score**
-  in Design Space. Delete any tool layers you will omit before attaching. Never cut a fold.
-- **Handwrite** ignores saved names and message text. **Print & trim** creates a separate
-  **message.pdf** when there is text. Put one recipient per line for a batch. Print once
-  at actual size on Letter or A4, trim and glue one panel inside each card. Inside text
-  never goes into a cutting file.
+- Select **Test cut** at the start of the gallery to export a 95 × 56 mm coupon. Try
+  it on a scrap of the white card stock. Compare the paper bridges, small holes, star
+  tips and letters after lifting the paper from the mat. The instructions list the
+  dimensions. These are trials, not guaranteed minimum cut sizes.
+- Type an optional **Front stencil** greeting. The app cuts capitals directly through
+  the front so the insert shows through. Small paper bridges hold enclosed letter centers
+  in place. Leave the greeting on **Basic Cut**. Clear the field to omit lettering.
+- Short greetings may wrap to two lines. The editor blocks unsupported characters and
+  layouts that would need capitals under 6.5 mm. Try shorter text or a larger card.
+- The inside stays blank for handwriting. No printer, pen layer or message PDF is involved.
+  Previous presets keep their design settings. Old pen greetings are left off to prevent
+  accidental cuts. Enter the wording again to stencil it. The original settings are
+  retained locally under `previous_cards` on the first save after migration.
+- Selecting the scoring tool replaces **cut-only.svg** with **card.svg**. Change the
+  blue folds to **Score** or remove those lines and crease by hand. Never cut a fold.
 
 ## Updates
 

@@ -61,7 +61,7 @@ def sheets(design, preview=False):
     card = design.card
     for backing in (False, True):
         for index, (repeats, positions) in enumerate(layouts(card, backing)):
-            cut, slots, score, pen = (QPainterPath() for _ in range(4))
+            cut, slots, score = (QPainterPath() for _ in range(3))
             for transform, piece in positions:
                 if backing:
                     rectangle = QPainterPath()
@@ -72,15 +72,14 @@ def sheets(design, preview=False):
                     slots.addPath(transform.map(design.slits))
                     if card.score or preview:
                         score.addPath(transform.map(design.score))
-                    pen.addPath(transform.map(design.pen))
             if backing:
                 stem, material, color = "insert", "Insert", card.insert
                 layers = [("Insert-Cut", cut, color, True)]
             else:
-                stem = "cut-only" if not card.score and pen.isEmpty() else "card"
+                stem = "cut-only" if not card.score else "card"
                 material, color = "Card", card.paper
                 layers = [("Card-Basic-Cut", cut, color, True), ("Slots-Basic-Cut", slots, "#333333", False),
-                          ("Fold-Score", score, "#0074ff", False), ("Greeting-Pen", pen, card.insert, True)]
+                          ("Fold-Score", score, "#0074ff", False)]
             filename = stem + (f"-{index+1}" if index else "") + ".svg"
             bounds = cut.boundingRect()
             stock = card.insert_stock if backing else card.front_stock

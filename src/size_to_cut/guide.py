@@ -16,8 +16,7 @@ def steps(design):
     tools = (f"Use flat cardstock on a regular machine mat. Card — {stock_label(card.front_stock)}, "
              f"{card.sheet}. Insert — {stock_label(card.insert_stock)}, {card.insert_sheet}. "
              "Match the color by eye. Screen colors are approximate.")
-    if design.inside.isEmpty():
-        tools += " No printer needed."
+    tools += " No printer needed."
     if card.spare:
         tools += " One spare insert is included. Save it for another card."
     yield "Gather your paper", tools
@@ -29,10 +28,11 @@ def steps(design):
     if card.score:
         operations += (" Change the blue fold lines to Score before cutting. Use a compatible scoring tool "
                        "or delete these lines and crease by hand. Never cut through a fold.")
-    if not design.pen.isEmpty():
-        operations += " Set the front greeting to Pen for outline lettering or delete it. Never cut the letters."
-    if not card.score and design.pen.isEmpty():
-        operations += " This job needs only a blade. There are no fold lines or letters to cut."
+    if card.greeting.strip():
+        operations += (" The stencil greeting is part of Basic Cut. Keep the narrow paper bridges "
+                       "that hold the centers of letters in place.")
+    if not card.score:
+        operations += " This job needs only a blade. Crease the blank by hand."
     operations += (" Select all layers of this sheet and use Attach if there are multiple layers. "
                    "Choose Make, check the mat preview, choose the material that matches the paper, "
                    "load the mat and cut. Repeat only as indicated in the file list.")
@@ -63,12 +63,7 @@ def steps(design):
     if card.trifold:
         mount += " Use the wider insert on the left and the narrower one on the right."
     yield "Fit the backing", mount
-    finish = ""
-    if not design.inside.isEmpty():
-        finish = (f"Print message.pdf once on {card.printer} at 100% or Actual Size. "
-                  "Cut along the dashed borders and glue one message to each blank center or back panel. ")
-    elif card.handwrite:
-        finish = "Write by hand on the blank panel inside. "
+    finish = "Write by hand on the blank panel inside. "
     if card.trifold:
         finish += "Fold the shorter right panel inward first. "
     yield "Finish your card", finish + "Fold the left cover over the top. The design faces out."

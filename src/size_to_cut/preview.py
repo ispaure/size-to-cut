@@ -6,7 +6,7 @@ from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPen,
                            QPolygonF, QTransform)
 from PySide6.QtWidgets import QWidget
 
-from .cards import Card, FOIL, INSET, STOCK_SIZES
+from .cards import Card, FOIL, STOCK_SIZES
 from .sheets import sheets
 from .foil import foil_finish
 from .geometry import insert_path, pattern
@@ -39,7 +39,6 @@ def cover(painter, leaf, card, shade=1., angle=0., light=.5, grain=.7):
     painter.setClipPath(leaf.art)
     painter.strokePath(leaf.art.translated(.18, .28), QPen(QColor(0, 0, 0, 45), .54))
     painter.restore()
-    painter.strokePath(leaf.pen, QPen(QColor(card.insert), .4))
     painter.strokePath(leaf.slits, QPen(QColor(50, 45, 32, 130), .22))
     if card.slots:
         tips = insert_path(leaf.width, card.height, False).subtracted(insert_path(leaf.width, card.height, True))
@@ -108,9 +107,6 @@ def draw_card(p, area, design, fraction, light=.5, white_reverse=False, grain=.7
         rect = QRectF(0, 0, width, card.height)
         if key == "base":
             surface(p, rect, card.paper, .96)
-            if not design.inside.isEmpty():
-                surface(p, rect.adjusted(INSET, INSET, -INSET, -INSET), "#ffffff")
-                p.fillPath(design.inside, QColor("#233531"))
         else:
             leaf = getattr(design, key)
             # Test the projected winding. A slanted top edge can still point
@@ -171,8 +167,6 @@ def draw_layout(p, area, design):
         for name, path, color, filled in page.layers:
             if name == "Fold-Score":
                 p.strokePath(path, QPen(QColor("#3485df"), 1.5/scale, Qt.PenStyle.DashLine))
-            elif name == "Greeting-Pen":
-                p.strokePath(path, QPen(QColor("#bb4664"), .4))
             else:
                 if filled:
                     p.fillPath(path, QColor(color))
