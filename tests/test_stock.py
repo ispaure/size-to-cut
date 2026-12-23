@@ -65,7 +65,7 @@ class StockTests(unittest.TestCase):
     def test_fits_and_sheet_totals(self):
         for size in SIZES:
             with self.subTest(size=size):
-                self.assertEqual(Card(size=size).fits, size in ("R10", "R20", "S40"))
+                self.assertTrue(Card(size=size).fits)
                 self.assertTrue(Card(size=size, insert_stock=FOIL).fits)
                 self.assertEqual(Card(size=size, trifold=True, insert_stock=FOIL).fits, size == "R10")
             for stock in (ESSENTIALS, FOIL, OTHER):
@@ -83,8 +83,6 @@ class StockTests(unittest.TestCase):
                                 if page.material == "Insert" and stock != OTHER:
                                     self.assertEqual(page.pieces, 2 if stock == FOIL else 1)
                             self.assertEqual(counts, {"Card": 5, "Insert": 10 if tri else 6 if stock == FOIL else 5})
-        with self.assertRaisesRegex(ValueError, "Insert too large"):
-            export(Card(size="R30"), self.base)
 
     def test_legacy_presets(self):
         path = self.base/"presets.json"
@@ -133,9 +131,14 @@ class StockTests(unittest.TestCase):
         settings = self.base/"colors.ini"
         editor.papers = Papers(settings)
         editor.size.setCurrentIndex(2)
-        self.assertFalse(editor.export_button.isEnabled())
+        self.assertTrue(editor.export_button.isEnabled())
+        self.assertIn("centered for 6 × 6", editor.fit.text())
+        short = pattern(editor.card)
         editor.pack.setCurrentIndex(1)
         self.assertTrue(editor.export_button.isEnabled())
+        self.assertNotIn("centered for 6 × 6", editor.fit.text())
+        self.assertGreater(pattern(editor.card).inserts[0][1], short.inserts[0][1])
+        self.assertNotEqual(pattern(editor.card).front.slits, short.front.slits)
         self.assertEqual(editor.stock.count(), 5)
         editor.choose_stock(2)
         saved = editor.card
@@ -151,3 +154,33 @@ class StockTests(unittest.TestCase):
         editor.load(saved)
         self.assertEqual(editor.card, saved)
         self.assertEqual(editor.preview.card, saved)
+
+    def test_essentials_insert_and_matching_slots_in_svg(self):
+        for size in SIZES:
+            with self.subTest(size=size):
+                card = Card(size=size, variant="Complex", border="Starlight", greeting="JOY")
+                folder = export(card, self.base)
+                art = ET.parse(folder/"cut-only.svg").getroot()
+                insert = ET.parse(folder/"insert.svg").getroot()
+                self.assertEqual(len(insert), 1)
+                self.assertEqual(insert[0].get("d").count("M"), 1)
+                width, height = (float(insert.get(axis)[:-2]) for axis in ("width", "height"))
+                self.assertAlmostEqual(width, card.width-10)
+                self.assertAlmostEqual(height, min(card.height-10, 139.7))
+                top = (card.height-height)/2
+                self.assertIn(f"{card.height:.3f}mm", (art.get("width"), art.get("height")))
+                # A single blank may rotate on Letter. Undo that transform and
+                # measure the slit endpoints relative to each insert corner.
+                data = art.find("*[@id='Slots-Basic-Cut']").get("d").split()
+                self.assertEqual(data[::2], ["M", "L"]*4)
+                for index, pair in enumerate(data[1::2]):
+                    x, y = map(float, pair.split(","))
+                    if abs(float(art.get("width")[:-2])-card.height) < .001:
+                        x, y = y, card.height-x
+                    x -= card.width
+                    dx, dy = min(x, card.width-x)-5, min(y, card.height-y)-top
+                    self.assertAlmostEqual(dx+dy, 6)
+                    self.assertAlmostEqual(dx, 8 if index%2 else -2)
+                if size == "5 × 7":
+                    self.assertEqual((width, height), (117, 139.7))
+                    self.assertIn("shorter insert", (folder/"Instructions.txt").read_text("utf-8"))

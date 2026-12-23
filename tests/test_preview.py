@@ -34,7 +34,7 @@ class CornerTests(unittest.TestCase):
             for bottom in (False, True):
                 def shows_insert(distance):
                     x = width-distance if right else distance
-                    y = card.height-distance if bottom else distance
+                    y = card.height-distance-card.window_top if bottom else distance+card.window_top
                     pixel = transform.map(target.map(QPointF(x, y))).toPoint()
                     return image.pixelColor(pixel).red() < 150
 
@@ -43,6 +43,12 @@ class CornerTests(unittest.TestCase):
                     # beyond the slit, the same sheet is visible from inside only.
                     self.assertEqual(shows_insert(INSET+1.4), outside == card.slots)
                     self.assertEqual(shows_insert(INSET+5), not outside)
+
+    def test_short_insert_on_tall_white_card(self):
+        card = Card(size="5 × 7", design="fir", insert="#105040")
+        self.assertAlmostEqual(card.window_top, 14.05)
+        self.check_face(card, 0, "front", True)
+        self.check_face(card, 1, "front", False)
 
     def test_tips_change_faces_without_changing_insert_cuts(self):
         for slots in (True, False):

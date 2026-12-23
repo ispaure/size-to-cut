@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from PySide6.QtGui import QPainterPath, QTransform
 
-from .cards import ESSENTIALS, FOIL, INCH, INSET, STOCK_SIZES
+from .cards import ESSENTIALS, FOIL, INCH, STOCK_SIZES
 
 GAP = 3
 
@@ -38,7 +38,7 @@ def layouts(card, backing):
         needed = card.insert_count
         sheet = card.insert_sheet
         limit = {ESSENTIALS: 1, FOIL: 2}.get(card.insert_stock, needed)
-        size = card.width - 2*INSET, card.height - 2*INSET
+        size = card.insert_size(card.width)
     else:
         needed, size = card.quantity, card.blank
         sheet, limit = card.sheet, needed

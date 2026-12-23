@@ -56,10 +56,20 @@ class PaperTests(unittest.TestCase):
             for border in BORDERS[1:]:
                 card = Card(size=size, border=border, trifold=True, scale=100)
                 for leaf in (pattern(card).front, pattern(card).extra):
-                    holes = border_cuts(border, leaf.width, card.height)
+                    holes = border_cuts(border, leaf.width, card.window_height)
                     with self.subTest(size=size, border=border, width=leaf.width):
                         self.assertTrue(one_piece(leaf, card.height))
                         self.assertFalse(leaf.art.intersects(leaf.slits))
                         for index, hole in enumerate(holes):
                             area = stroke.createStroke(hole)
                             self.assertFalse(any(area.intersects(other) for other in holes[:index]))
+
+    def test_unbacked_cut_stops_export(self):
+        card = Card(size="5 × 7")
+        leaf = panel(card)
+        leaf.art.addEllipse(40, 7, 4, 4)
+        self.assertTrue(one_piece(leaf, card.height))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pattern(card), "front", leaf):
+            with self.assertRaisesRegex(ValueError, "outside the colored insert"):
+                export(card, Path(tmp))
+            self.assertEqual(list(Path(tmp).iterdir()), [])

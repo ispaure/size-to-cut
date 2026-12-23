@@ -1,4 +1,4 @@
-"""Two-column design picker with scaled thumbnails using the actual cover geometry."""
+"""Resizable design picker with scaled thumbnails using the actual cover geometry."""
 
 from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -15,10 +15,10 @@ ENTRIES = [SAMPLE, *TEMPLATES]
 ROLE = Qt.ItemDataRole.UserRole
 
 
-def sample(template):
+def sample(template, variant="Simple"):
     first, second = template["colors"]
     ink = next((color for color in (first, second) if color in ("Berry", "Pine", "Midnight", "Gold")), "Pine")
-    return Card(design=template["id"], insert=SWATCHES[ink])
+    return Card(design=template["id"], variant=variant, insert=SWATCHES[ink])
 
 
 class Tile(QStyledItemDelegate):
@@ -32,16 +32,20 @@ class Tile(QStyledItemDelegate):
         p.setPen(QPen(QColor(GREEN), 2) if selected else Qt.PenStyle.NoPen)
         p.drawRoundedRect(QRectF(4, 4, 113, 118), 9, 9)
         p.save()
+        detail = item["level"]
         if item is SAMPLE:
             p.translate(13, 35)
             p.fillPath(coupon(), QColor(GREEN))
         else:
-            card = sample(item)
+            card = sample(item, self.parent().variant)
             scale = 96/card.height
             p.translate((121-card.width*scale)/2, 15)
             p.scale(scale, scale)
             p.fillRect(QRectF(2, 3, card.width, card.height), QColor(0, 0, 0, 24))
-            cover(p, pattern(card).front, card)
+            design = pattern(card)
+            cover(p, design.front, card)
+            if card.variant == "Complex":
+                detail = f"{design.openings} openings"
         p.restore()
         font = p.font()
         font.setPixelSize(12)
@@ -53,13 +57,14 @@ class Tile(QStyledItemDelegate):
         font.setBold(False)
         p.setFont(font)
         p.setPen(QColor("#60726d"))
-        p.drawText(QRectF(1, 143, 119, 15), Qt.AlignmentFlag.AlignCenter, item["level"])
+        p.drawText(QRectF(1, 143, 119, 15), Qt.AlignmentFlag.AlignCenter, detail)
         p.restore()
 
 
 class Gallery(QListWidget):
     def __init__(self):
         super().__init__()
+        self.variant = "Simple"
         self.setAccessibleName("Christmas designs")
         self.setViewMode(QListView.ViewMode.IconMode)
         self.setMovement(QListView.Movement.Static)

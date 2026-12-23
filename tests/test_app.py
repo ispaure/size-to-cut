@@ -1,5 +1,6 @@
 """The app starts: the main window in this process, and src/launch.py --smoke as the launchers run it."""
 
+from dataclasses import replace
 import os
 import subprocess
 import sys
@@ -100,6 +101,28 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(editor.scale.value(), 68)
         self.assertEqual(editor.preview.card, saved)
         self.assertFalse(editor.gallery.isRowHidden(editor.gallery.currentRow()))
+
+    def test_version_switch_preserves_edits_and_restores_with_preset(self):
+        editor = self.window
+        editor.greeting.setText("OH JOY")
+        editor.scale.setValue(81)
+        editor.color("insert", "#447788")
+        original = editor.card
+        count = editor.gallery.count()
+        editor.versions.button(1).click()
+        saved = editor.card
+        self.assertEqual(saved, replace(original, variant="Complex"))
+        self.assertEqual(editor.preview.card, saved)
+        self.assertEqual(editor.gallery.variant, saved.variant)
+        self.assertEqual(editor.gallery.count(), count)
+        editor.gallery.setCurrentRow(2)
+        self.assertEqual(editor.card.variant, "Complex")
+        editor.versions.button(0).click()
+        self.assertEqual(editor.card.variant, "Simple")
+        editor.load(saved)
+        self.assertTrue(editor.versions.button(1).isChecked())
+        self.assertEqual(editor.card, saved)
+        self.assertEqual(editor.title.text(), saved.title)
 
     def test_preview_renders_both_folds_and_layout(self):
         self.window.show()

@@ -16,7 +16,7 @@ from commonUtils.ui.pyside.wheel_policy import install_value_wheel_policy
 
 from . import APP_NAME, __version__
 from .cards import (BORDERS, COLLECTIONS, FOIL, FONTS, INSERT_STOCKS, LETTER, LEVELS, SHEETS, SIZES, SWATCHES,
-                    TEMPLATES, Card, load_presets, write_presets)
+                    TEMPLATES, VARIANTS, Card, load_presets, write_presets)
 from .environment import user_folder
 from .geometry import pattern
 from .export import export
@@ -183,6 +183,7 @@ class MainWindow(QMainWindow):
         selectors, choices = box(QHBoxLayout, gap=6)
         self.collection = combo("Collection", ["All", *COLLECTIONS, "Tools"], self.filter)
         self.level = combo("Difficulty", ["All levels", *LEVELS], self.filter)
+        self.level.setToolTip("Filter by the difficulty of the original design")
         choices.addWidget(self.collection, 1)
         choices.addWidget(self.level, 1)
         column.addWidget(selectors)
@@ -404,6 +405,17 @@ class MainWindow(QMainWindow):
         self.reverse = combo("Foil reverse in preview", ["Back · matching foil", "Back · matte white"], self.show_reverse)
         self.reverse.setToolTip("Choose the reverse of your foil for preview only")
         column.addWidget(self.reverse)
+        column.addWidget(label("Design version"))
+        versions, row = box(QHBoxLayout, "switches", (3, 3, 3, 3), 2)
+        self.versions = QButtonGroup(self)
+        for index, version in enumerate(VARIANTS):
+            pick = button(version, self.edit, style="switch")
+            pick.setCheckable(True)
+            pick.setAccessibleName(version + " version")
+            pick.setToolTip("Use this version for the front and any inner design")
+            self.versions.addButton(pick, index)
+            row.addWidget(pick, 1)
+        column.addWidget(versions)
         scale, row = box(QHBoxLayout)
         row.addWidget(label("Design size"))
         row.addStretch()
@@ -538,6 +550,7 @@ class MainWindow(QMainWindow):
                              (self.font, FONTS.index(card.font))):
             with QSignalBlocker(field):
                 field.setCurrentIndex(index)
+        self.versions.button(VARIANTS.index(card.variant)).setChecked(True)
         with QSignalBlocker(self.greeting):
             self.greeting.setText(card.greeting)
         with QSignalBlocker(self.copies):
@@ -553,7 +566,7 @@ class MainWindow(QMainWindow):
                             slots=not self.mount.currentIndex(), scale=self.scale.value(),
                             flap_design=self.inner_options[self.inner.currentIndex()]["id"],
                             border=self.border.currentText(), font=self.font.currentText(),
-                            greeting=self.greeting.text(),
+                            greeting=self.greeting.text(), variant=VARIANTS[self.versions.checkedId()],
                             copies=self.copies.value(), pair_inserts=self.pairs.currentIndex() == 0,
                             score=bool(self.crease.currentIndex()))
         self.refresh()
@@ -583,12 +596,16 @@ class MainWindow(QMainWindow):
         totals += f" · {card.insert_count} insert" + ("s" if card.insert_count > 1 else "")
         self.quantity.setText(totals + (" · 1 spare" if card.spare else ""))
         design = pattern(card)
-        self.details.setText("Fine details · Try a scrap or increase the design size." if design.fine else "")
+        self.details.setText("Fine details · Try the Test cut tile on scrap first." if design.fine else "")
         self.details.setVisible(design.fine)
         self.preview.card = card
         self.preview.update()
-        self.title.setText(card.template["title"])
-        self.subtitle.setText(f'{card.template["level"]}   ·   {self.size.currentText()}   ·   {design.openings} openings')
+        if self.gallery.variant != card.variant:
+            self.gallery.variant = card.variant
+            self.gallery.viewport().update()
+        self.title.setText(card.title)
+        category = card.template["collection" if card.variant == "Complex" else "level"]
+        self.subtitle.setText(f"{category}   ·   {self.size.currentText()}   ·   {design.openings} openings")
         self.scale_value.setText(f"{card.scale}%")
         for (key, color), pick in self.swatches.items():
             current = getattr(card, key)
@@ -606,6 +623,11 @@ class MainWindow(QMainWindow):
         elif card.insert_stock in PACKS:
             paired = card.insert_stock == FOIL and card.insert_count > 1
             hint += "  ·  " + ("2 inserts/sheet" if paired else "1 insert/sheet")
+        if card.fits:
+            iw, ih = design.inserts[0]
+            hint += f"\nInsert  {iw:.2f} × {ih:.2f} mm"
+            if card.window_top:
+                hint += "  ·  centered for 6 × 6"
         self.fit.setText(hint)
         self.fit.setStyleSheet("color:#61746d" if card.fits else "color:#ad3c30")
         error = design.front.error
@@ -636,7 +658,7 @@ class MainWindow(QMainWindow):
             return None
 
     def save(self):
-        name, ok = QInputDialog.getText(self, "Save preset", "Preset name", text=self.card.template["title"])
+        name, ok = QInputDialog.getText(self, "Save preset", "Preset name", text=self.card.title)
         name = name.strip()
         if not ok or not name:
             return

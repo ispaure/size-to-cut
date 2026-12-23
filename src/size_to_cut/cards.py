@@ -56,6 +56,7 @@ def catalogue():
 TEMPLATES = list(catalogue())
 DESIGNS = {item["id"]: item for item in TEMPLATES}
 BORDERS = ("No border", "Starlight", "Laurel", "Stitched")
+VARIANTS = ("Simple", "Complex")
 FONTS = ("Classic", "Italic", "Modern")
 INSET = 5  # Clearance around each insert
 TUCK = 3   # Shorten the inner leaf so it clears the spine
@@ -79,11 +80,12 @@ class Card:
     border: str = BORDERS[0]
     flap_design: str = "north"
     font: str = FONTS[0]
+    variant: str = VARIANTS[0]
 
     def __post_init__(self):
         for field, options in ((self.design, DESIGNS), (self.flap_design, DESIGNS),
                                (self.insert_stock, INSERT_STOCKS), (self.size, SIZES), (self.sheet, SHEETS), (self.font, FONTS),
-                               (self.border, BORDERS)):
+                               (self.border, BORDERS), (self.variant, VARIANTS)):
             if not isinstance(field, str) or field not in options:
                 raise ValueError("Unknown card setting")
         for color in (self.paper, self.insert):
@@ -98,6 +100,10 @@ class Card:
             raise ValueError("Invalid construction")
         if not isinstance(self.greeting, str) or len(self.greeting) > 40 or "\0" in self.greeting:
             raise ValueError("Invalid greeting")
+
+    @property
+    def title(self):
+        return self.template["title"] + (" · Complex" if self.variant == "Complex" else "")
 
     @property
     def quantity(self):
@@ -140,11 +146,26 @@ class Card:
         return 2 * self.width + self.flap, self.height
 
     @property
+    def window_height(self):
+        """Keep the slot and art margins around the usable part of a short insert."""
+        if self.insert_stock == ESSENTIALS:
+            usable = STOCK_SIZES[SMALL][1] - INCH/2
+            return min(self.height, usable + 2*INSET)
+        return self.height
+
+    @property
+    def window_top(self):
+        return (self.height - self.window_height)/2
+
+    def insert_size(self, width):
+        return width - 2*INSET, self.window_height - 2*INSET
+
+    @property
     def fit_error(self):
         if not fits_sheet(self.blank, self.sheet):
             return "The unfolded card needs a larger sheet or a smaller finished size."
-        if not fits_sheet((self.width - 2*INSET, self.height - 2*INSET), self.insert_sheet):
-            return "Insert too large for 6 × 6. Choose Primary Foil or switch to R10, R20 or S40."
+        if not fits_sheet(self.insert_size(self.width), self.insert_sheet):
+            return "Insert too large for this sheet. Choose a larger sheet or a smaller card."
         return ""
 
     @property

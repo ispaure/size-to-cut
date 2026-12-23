@@ -52,7 +52,7 @@ class CardTests(unittest.TestCase):
                     card = Card(design=key, size=size, scale=100, greeting=greeting)
                     front = pattern(card).front
                     with self.subTest(key=key, size=size, greeting=greeting):
-                        self.assertTrue(QRectF(INSET, INSET, *pattern(card).inserts[0])
+                        self.assertTrue(QRectF(INSET, card.window_top+INSET, *pattern(card).inserts[0])
                                         .contains(front.art.boundingRect()))
                         self.assertFalse(front.art.intersects(front.slits))
                         self.assertFalse(front.error)

@@ -63,6 +63,7 @@ finds the submodule, creates the per-user folder and points commonUtils' own sto
 | `size_to_cut/motifs.py`, `geometry.py` | Template primitives and physical cut and score paths. |
 | `size_to_cut/stock.py`, `sheets.py` | Preview colors, favorites and shared sheet packing. |
 | `size_to_cut/stencil.py`, `sampler.py` | Built-in vector capitals, paper bridges and the test coupon. |
+| `size_to_cut/details.py` | Per-design complex variants, bridges, ornaments and stitch patterns. |
 | `size_to_cut/paper.py` | Check the paper left after cutting each panel. |
 | `size_to_cut/preview.py`, `foil.py`, `export.py`, `guide.py` | Projected panels, cut layout, SVG, CSV and offline guides. |
 | `size_to_cut/updates.py` | On-demand update check, verified staging and launcher restart. |
@@ -99,6 +100,7 @@ documented bootstrap that finds those helpers: the running Manager's inside a ru
 | `test_preview.py` | Projected inside and outside corners for tucked and taped inserts. |
 | `test_stock.py` | Sheet fit, insert counts, favorites, legacy presets and batch exports. |
 | `test_stencil.py` | Letter centers, clearance, Basic Cut paths and the scrap test. |
+| `test_variants.py` | Variant coverage, cut separation, connected paper, backing coverage, presets and SVGs. |
 | `test_paper.py` | Disconnected paper, slits and optional borders on the smallest designs. |
 | `test_cards.py` | Cut spacing, sizes, moving hinges, SVG operations, stencil inserts and preset storage. |
 | `test_release.py` | Update controls, version ordering, ZIP contents, bad assets and an isolated upgrade. |
@@ -113,9 +115,19 @@ and a list of closed apertures on a 100 × 100 grid. See `motifs.shape` for the 
 A path uses space-separated absolute M, L, C or Q commands. A ring rotates its shapes around
 (50, 50) or an explicit center. A mirror reflects across a vertical axis and a row repeats
 at fixed offsets. Stitch designs use a grid of strings with `#` marking each opening.
+
+Add a matching key in `complex.json`. Each entry can supply its own `shapes`, a
+`stitch` style for the original grid, or `cuts` (open polylines of x, y pairs).
+Each polyline leaves a strip of white paper across the original opening. Use
+`mirror` for vertical symmetry or `turn` with a count and center to repeat it.
+The `add`, `crown` and `scene` fields add individual accents, radial ornaments and
+surrounding scenery where there is clearance. Keep the Simple version unchanged.
+
 Separate all contours to leave paper bridges. The editor uniformly fits each design
 and reserves space for stencil lettering. Tests check separation and insert clearance.
-Export also checks each cut panel for connected paper at 10 pixels/mm with a simulated
+Use `Card.window_height` and `Card.window_top` to position all artwork, lettering,
+borders and slots together above the actual insert. Use `Card.height` for the sheet
+outline and folds. Export checks backing coverage and tests each cut panel for connected paper at 10 pixels/mm with a simulated
 0.30 mm cut width. It ignores raster specks up to 0.05 mm². This cannot predict tearing. Trial-cut
 new motifs on the intended cardstock, especially at small scales.
 

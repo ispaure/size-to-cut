@@ -96,7 +96,10 @@ def expand(elements):
 
 
 @lru_cache(maxsize=None)
-def contours(key):
+def contours(key, variant="Simple"):
+    if variant == "Complex":
+        from .details import elaborate
+        return elaborate(key, contours(key))
     item = DESIGNS[key]
     if "rows" in item:
         paths = []
@@ -111,8 +114,8 @@ def contours(key):
 
 
 @lru_cache(maxsize=None)
-def motif(key):
+def motif(key, variant="Simple"):
     path = QPainterPath()
-    for contour in contours(key):
+    for contour in contours(key, variant):
         path.addPath(contour)
     return path

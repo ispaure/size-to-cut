@@ -24,9 +24,10 @@ SLOT_START, SLOT_END = 3, 13
 
 
 @lru_cache(maxsize=48)
-def insert_path(width, height, tucked):
+def insert_path(width, card, tucked):
     """Visible inside face. The rectangle stays whole when cut from the insert stock."""
-    left, top, right, bottom = INSET, INSET, width-INSET, height-INSET
+    top = card.window_top + INSET
+    left, right, bottom = INSET, width-INSET, card.height-top
     # In local corner coordinates the slit lies on x+y = SLOT_START + SLOT_END.
     tip = SLOT_START + SLOT_END - 2*INSET if tucked else 0
     path = QPainterPath()
@@ -71,12 +72,12 @@ def border_cuts(style, width, height):
 
 
 @lru_cache(maxsize=256)
-def fine_detail(key, side):
+def fine_detail(key, side, variant):
     """Conservative advisory based on opening extents and 1 mm paper bridges."""
-    ratio = side / max(motif(key).boundingRect().size().toTuple())
+    ratio = side / max(motif(key, variant).boundingRect().size().toTuple())
     stroke = QPainterPathStroker()
     stroke.setWidth(2 / ratio)
-    paths = contours(key)
+    paths = contours(key, variant)
     for i, path in enumerate(paths):
         if min(path.boundingRect().size().toTuple()) * ratio < 1.5:
             return True
@@ -98,7 +99,7 @@ class Panel:
 
 
 def panel(card, flap=False):
-    w, h = card.flap if flap else card.width, card.height
+    w, h = card.flap if flap else card.width, card.window_height
     greeting = "" if flap else card.greeting.strip()
     margin = 14 if card.border != "No border" else 0
     span = min(.81*w, w-2*margin)
@@ -115,15 +116,20 @@ def panel(card, flap=False):
         center = top + available/2
     side = min(span, available) * card.scale/100
     key = card.flap_design if flap else card.design
-    art = fit(motif(key),
+    art = fit(motif(key, card.variant),
               QRectF((w-side)/2, center-side/2, side, side))
     holes = border_cuts(card.border, w, h)
     for hole in holes:
         art.addPath(hole)
     art.addPath(letters)
-    count = len(contours(key)) + len(holes) + len(letters.toSubpathPolygons())
-    fine = fine_detail(key, side) or (greeting and letters.boundingRect().height() < 8)
-    return Panel(w, art, letters, slots(w, h) if card.slots else QPainterPath(), count, bool(fine), error)
+    count = len(contours(key, card.variant)) + len(holes) + len(letters.toSubpathPolygons())
+    fine = fine_detail(key, side, card.variant) or (greeting and letters.boundingRect().height() < 8)
+    slits = slots(w, h) if card.slots else QPainterPath()
+    # Move the entire assembly together so a shorter insert backs every cut.
+    if card.window_top:
+        for path in (art, letters, slits):
+            path.translate(0, card.window_top)
+    return Panel(w, art, letters, slits, count, bool(fine), error)
 
 
 class Pattern:
@@ -142,7 +148,7 @@ class Pattern:
             if leaf:
                 self.cut.addPath(leaf.art.translated(x, 0))
                 self.slits.addPath(leaf.slits.translated(x, 0))
-                self.inserts.append((leaf.width - 2*INSET, card.height - 2*INSET))
+                self.inserts.append(card.insert_size(leaf.width))
         for x in card.folds:
             self.score.moveTo(x, 0)
             self.score.lineTo(x, card.height)

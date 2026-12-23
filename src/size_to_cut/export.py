@@ -8,7 +8,7 @@ from .cards import REFERENCES
 from .guide import guide, illustrated
 from .sheets import sheets
 from .stock import color_name
-from .geometry import pattern
+from .geometry import insert_path, pattern
 from .paper import one_piece
 
 
@@ -66,17 +66,20 @@ def export(card, destination: Path):
     if design.front.error:
         raise ValueError(design.front.error)
     for side, leaf in (("Front", design.front), ("Inner panel", design.extra)):
+        if leaf and not insert_path(leaf.width, card, card.slots).contains(leaf.art):
+            raise ValueError(f"{side} has openings outside the colored insert.")
         if leaf and not one_piece(leaf, card.height):
             raise ValueError(f"{side} may contain a loose piece. Increase the design size "
                              "or use a larger card and check the cut layout.")
+    stem = card.design + ("-complex" if card.variant == "Complex" else "")
     with TemporaryDirectory(dir=destination) as staging:
-        folder = Path(staging) / card.design
+        folder = Path(staging) / stem
         folder.mkdir()
         write_files(folder, design)
-        target = destination / card.design
+        target = destination / stem
         index = 1
         while target.exists():
             index += 1
-            target = destination / f"{card.design}-{index}"
+            target = destination / f"{stem}-{index}"
         folder.rename(target)
         return target

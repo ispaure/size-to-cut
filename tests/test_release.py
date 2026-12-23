@@ -44,6 +44,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(manifest["revision"], revision)
             for name in ("vendor/commonUtils/runtime/updates/transaction.py",
                          *(f"templates/cards/{name}" for name in COLLECTIONS.values()),
+                         "templates/cards/complex.json", "src/size_to_cut/details.py",
                          "src/launch.py", "LaunchSizeToCut_MAC.command", "uv.lock"):
                 self.assertEqual(transaction.digest(installation/name), manifest["files"][name])
             for name in manifest["files"]:

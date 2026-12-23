@@ -42,6 +42,9 @@ def steps(design):
     sizes = " and ".join(dimensions(size) for size in design.inserts)
     stock = (" Use the blade on the foil cardstock. "
              "No foil transfer tool is involved." if card.insert_stock == FOIL else "")
+    if card.window_top:
+        stock += (" The 6 × 6 sheet makes a shorter insert. The design and corner positions "
+                  "are centered to match it. Leave the white card at its full size.")
     yield "Cut the colored rectangles", (
         f"Start a fresh canvas for each insert SVG. Use {color_name(card.insert)} cardstock.{stock} "
         f"Keep all rectangles on Basic Cut. Attach if needed and cut. Each card uses {sizes}. "
@@ -76,7 +79,7 @@ def summary(page):
 
 def guide(design):
     pages = list(sheets(design))
-    lines = [design.card.template["title"], *(summary(page) for page in pages)]
+    lines = [design.card.title, *(summary(page) for page in pages)]
     for n, (heading, body) in enumerate(steps(design), 1):
         lines += ["", f"{n}. {heading}", body]
     return "\n".join(lines) + "\n"
@@ -104,6 +107,6 @@ def illustrated(design, pages):
     figure{{flex:1;min-width:230px;background:#eff1ec;padding:18px;margin:0;break-inside:avoid}}
     img{{width:100%;height:145px;object-fit:contain;filter:drop-shadow(0 1px 2px #bbb)}}
     figcaption{{font-size:14px;margin-top:12px}}</style>
-    <body><h1>{escape(card.template["title"])} · {card.quantity} card{'s' if card.quantity > 1 else ''}</h1>
+    <body><h1>{escape(card.title)} · {card.quantity} card{'s' if card.quantity > 1 else ''}</h1>
     <p>Use only the SVG files in Design Space. The illustrations below are previews.</p>
     {''.join(sections)}</body></html>"""

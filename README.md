@@ -1,6 +1,6 @@
 # Size to Cut
 
-Make Christmas cards from flat cardstock and a contrasting insert. Browse 96 designs by collection or difficulty,
+Make Christmas cards from flat cardstock and a contrasting insert. Choose from 96 designs, each with a Simple and a Complex version,
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
@@ -31,6 +31,10 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    a more intricate design. Drag the divider next to the gallery to see more columns.
    The app remembers the width. Double-click the divider to return to two columns.
    Start with **R20**, **Single fold** and **Corner slots**.
+   In **Customize → Design version**, switch between **Simple** (the original) and **Complex**
+   above **Design size**. This changes the gallery, preview and cuts for both decorated panels.
+   The difficulty filter refers to the original. Complex thumbnails show the motif opening count.
+   Your preset remembers the version. Older presets open as Simple.
 2. Choose the insert paper and color. The defaults use Recollections White Dove for the
    blank and Essentials for the insert. The star saves favorite colors separately for each
    pack. Use **+** to match your own paper. **Keep colors** preserves your choices as you
@@ -58,13 +62,20 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
 ### Paper and finished sizes
 
 The app leaves ¼ inch clear on each edge and can rotate the layout. It blocks an oversized
-blank or insert instead of scaling it down. These are flat sheets for use on a regular mat.
+blank and keeps the selected finished card size when fitting a shorter backing. These are flat sheets for use on a regular mat.
 
 | Recollections paper | Pack reference | Sheet | Layout |
 | --- | --- | --- | --- |
 | White Dove | 9515852562 | 8½ × 11 in | All single folds. Only R10 fits as a tri-fold. |
-| Essentials solid core | 9515812596 | 6 × 6 in | One insert per sheet. R10, R20 and S40 fit. |
+| Essentials solid core | 9515812596 | 6 × 6 in | One insert per sheet. R30, R40 and 5 × 7 use a shorter, centered insert. |
 | Primary Foil | 9515852593 | 8½ × 11 in | Two inserts per sheet for all six sizes. An odd order includes a spare by default. |
+
+The insert is cut to size. On R10, R20 and S40 it fits with the same 5 mm edge margin
+whether you choose Essentials or Primary Foil. On taller cards the 6 × 6 sheet limits
+the insert height to 139.7 mm (5½ in). The slots, border, design and greeting move together
+to keep every opening over the colored paper. For a 5 × 7 card, cut one 117 × 139.7 mm
+Essentials rectangle. Its top and bottom edges sit 19.05 mm inside the white card.
+Keep all four corners intact and tuck them through the diagonal slits.
 
 References are the numbers on the packs. Primary Foil includes red, orange, yellow, green
 and blue. The preview simulates reflections as you open the card. Move **Foil light** to

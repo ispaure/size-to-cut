@@ -41,7 +41,7 @@ def cover(painter, leaf, card, shade=1., angle=0., light=.5, grain=.7):
     painter.restore()
     painter.strokePath(leaf.slits, QPen(QColor(50, 45, 32, 130), .22))
     if card.slots:
-        tips = insert_path(leaf.width, card.height, False).subtracted(insert_path(leaf.width, card.height, True))
+        tips = insert_path(leaf.width, card, False).subtracted(insert_path(leaf.width, card, True))
         painter.fillPath(tips, ink)
 
 
@@ -124,7 +124,7 @@ def draw_card(p, area, design, fraction, light=.5, white_reverse=False, grain=.7
                 cover(p, leaf, card, shade, incidence, light, grain)
             else:
                 surface(p, rect, card.paper, shade)
-                inset = insert_path(width, card.height, card.slots)
+                inset = insert_path(width, card, card.slots)
                 if card.insert_stock == FOIL and not white_reverse:
                     p.setBrush(foil_finish(width, card.height, card.insert, shade, -incidence, light, grain))
                 else:
