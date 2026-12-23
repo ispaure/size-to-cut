@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from tests import support
 from PySide6.QtSvg import QSvgRenderer
 from size_to_cut.app import create_application
-from size_to_cut.cards import Card, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
+from size_to_cut.cards import Card, DESIGNS, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
 from size_to_cut.export import export, path_data
 from size_to_cut.geometry import pattern
 from size_to_cut.letter import LetterPair, export_pair
@@ -100,6 +100,27 @@ class LetterTests(unittest.TestCase):
         self.assertEqual(counts(LetterPair(solid, solid)), [(SMALL, 1, 2)])
         self.assertEqual(counts(LetterPair(solid, self.first)), [(SMALL, 1, 1), (LETTER, 4, 1)])
         self.assertEqual(counts(replace(self.pair, sets=50)), [(LETTER, 4, 25)])
+
+    def test_christian_collection_and_both_versions_on_letter(self):
+        editor = MainWindow()
+        self.addCleanup(editor.close)
+        editor.search.setText("christian")
+        christian = [key for key, item in DESIGNS.items() if item["collection"] == "Christian"]
+        self.assertGreaterEqual(len(christian), 10)
+        self.assertEqual(editor.count.text(), f"{len(christian)} designs")
+        editor.search.clear()
+        editor.collection.setCurrentText("Christian")
+        self.assertEqual(editor.count.text(), f"{len(christian)} designs")
+        for key in christian:
+            with self.subTest(key=key):
+                card = Card(design=key, greeting="NOEL")
+                pair = LetterPair(card, replace(card, variant="Complex"))
+                target = export_pair(pair, self.folder)
+                file = target / "two-cards.svg"
+                self.assertTrue(QSvgRenderer(str(file)).isValid())
+                layer = ET.parse(file).getroot()[0]
+                count = sum(pattern(c).openings for c in pair.cards)
+                self.assertEqual(layer.get("d").count("Z"), count)
 
     def test_invalid_second_front_stops_job(self):
         bad = replace(self.second, greeting="W"*40)

@@ -1,6 +1,6 @@
 # Size to Cut
 
-Make Christmas cards from flat cardstock and a contrasting insert. Choose from 96 designs, each with a Simple and a Complex version,
+Make Christmas cards from flat cardstock and a contrasting insert. Choose from 106 designs, each with a Simple and a Complex version,
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
@@ -61,6 +61,14 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    facing through the design. Leave each rectangle intact. Its four tips show through the
    front and the white paper covers them on the inside. Write on the blank panel and fold the cover over it.
    The defaults require no pen, scoring tool, printer or adhesive.
+
+### Christian Christmas collection
+
+Choose **Christian** in the collection menu or search for **Christian** to see all ten
+designs. Nativity, Mary & Jesus, Three Kings and Herald Angel feature the Christmas
+story. Holy Cross, Lamb of God, Open Gospel, Eucharist, Ichthys and Sacred Heart use
+Christian symbols. Switch between **Simple** and **Complex** above **Design size**.
+Save each version with your own greeting and paper choices to combine them in **2 on Letter**.
 
 ### Two R20 cards on one white sheet
 

@@ -83,7 +83,7 @@ class Gallery(QListWidget):
     def filter(self, query, level, collection="All"):
         count = 0
         for i, template in enumerate(ENTRIES):
-            keywords = " ".join((template["title"], template["id"], template.get("tags", "")))
+            keywords = " ".join((template["title"], template["id"], template["collection"], template.get("tags", "")))
             visible = (query.casefold().strip() in keywords.casefold()
                        and (level == 0 or template["level"] == LEVELS[level-1])
                        and collection in ("All", template["collection"]))
