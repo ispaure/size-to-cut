@@ -9,11 +9,11 @@ from xml.etree import ElementTree as ET
 
 from tests import support
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QPainterPathStroker
+from PySide6.QtGui import QPainterPathStroker, QTransform
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtSvg import QSvgRenderer
 from size_to_cut.app import create_application
-from size_to_cut.cards import Card, DESIGNS, INSET, LEVELS, SIZES, TEMPLATES, load_presets, write_presets
+from size_to_cut.cards import Card, DESIGNS, FOIL, INSET, LEVELS, SIZES, TEMPLATES, load_presets, write_presets
 from size_to_cut.export import export, path_data
 from size_to_cut.geometry import pattern
 from size_to_cut.motifs import contours, motif
@@ -26,7 +26,7 @@ class CardTests(unittest.TestCase):
         cls.app = create_application()
 
     def test_distinct_templates(self):
-        self.assertGreaterEqual(len(DESIGNS), 20)
+        self.assertGreaterEqual(len(DESIGNS), 96)
         self.assertEqual(len(DESIGNS), len(TEMPLATES))
         self.assertEqual({d["level"] for d in TEMPLATES}, set(LEVELS))
         self.assertEqual(len({path_data(motif(key), True) for key in DESIGNS}), len(DESIGNS))
@@ -37,6 +37,9 @@ class CardTests(unittest.TestCase):
         for key in DESIGNS:
             paths = contours(key)
             for i, path in enumerate(paths):
+                with self.subTest(key=key, outline=i):
+                    enlarged = QTransform.fromScale(10, 10).map(path)
+                    self.assertEqual(len(enlarged.simplified().toSubpathPolygons()), 1)
                 border = stroke.createStroke(path)
                 self.assertEqual(path.currentPosition(), path.pointAtPercent(0))
                 for j, other in enumerate(paths[:i]):
@@ -60,7 +63,7 @@ class CardTests(unittest.TestCase):
         self.assertTrue(card.fits)
         self.assertFalse(replace(card, trifold=True).fits)
         for size in SIZES:
-            card = Card(size=size, trifold=True, sheet="12 × 24 in")
+            card = Card(size=size, trifold=True, insert_stock=FOIL, sheet="12 × 24 in")
             self.assertTrue(card.fits)
             self.assertLess(card.flap, card.width)
             self.assertAlmostEqual(card.folds[-1]+card.width, card.blank[0])
@@ -70,23 +73,22 @@ class CardTests(unittest.TestCase):
                 self.assertEqual(base[2][1], extra[2][0])
 
     def test_svg_and_materials(self):
-        card = Card(trifold=True, sheet="12 × 24 in", greeting="Joyeux Noël!", name="Élodie")
+        card = Card(trifold=True, insert_stock=FOIL, sheet="12 × 24 in", greeting="Joyeux Noël!", handwrite=False, score=True, name="Élodie")
         with tempfile.TemporaryDirectory() as tmp:
             folder = export(card, Path(tmp))
             self.assertNotEqual(folder, export(card, Path(tmp)))
             with (folder / "materials.csv").open(encoding="utf-8") as file:
                 rows = list(csv.DictReader(file))
-            self.assertEqual(len(rows), 4)
-            for row in rows[:3]:
+            self.assertEqual(len(rows), 3)
+            for row in rows[:2]:
                 file = folder / row["file"]
                 self.assertTrue(QSvgRenderer(str(file)).isValid())
                 root = ET.parse(file).getroot()
                 for dim in ("width", "height"):
                     self.assertAlmostEqual(float(root.get(dim).removesuffix("mm")), float(row[dim+"_mm"]))
             root = ET.parse(folder / "card.svg").getroot()
-            simple = ET.parse(folder / "cut-only.svg").getroot()
-            self.assertEqual([path.get("id") for path in simple], ["Card-Basic-Cut", "Slots-Basic-Cut"])
-            self.assertEqual(simple[0].get("d"), root[0].get("d"))
+            self.assertFalse((folder / "cut-only.svg").exists())
+            self.assertEqual(rows[1]["pieces_per_sheet"], "2")
             paths = {child.get("id"): child.get("d") for child in root}
             self.assertEqual(paths["Fold-Score"].count("M"), 2)
             self.assertEqual(paths["Slots-Basic-Cut"].count("M"), 8)
@@ -105,8 +107,8 @@ class CardTests(unittest.TestCase):
                 export(replace(card, trifold=True), Path(tmp))
             folder = export(card, Path(tmp))
             self.assertFalse((folder / "message.pdf").exists())
-            root = ET.parse(folder / "card.svg").getroot()
-            self.assertEqual([path.get("id") for path in root], ["Card-Basic-Cut", "Fold-Score"])
+            root = ET.parse(folder / "cut-only.svg").getroot()
+            self.assertEqual([path.get("id") for path in root], ["Card-Basic-Cut"])
             self.assertEqual(root[0].get("d").count("Z"), 2)
 
     def test_preset_roundtrip_and_validation(self):

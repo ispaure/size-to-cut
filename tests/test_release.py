@@ -9,6 +9,7 @@ from unittest.mock import patch
 from tests import support
 from manager.package import package
 from size_to_cut import updates, __version__
+from size_to_cut.cards import COLLECTIONS
 from commonUtils.runtime.updates import transaction
 from commonUtils.runtime.updates.github import extract_archive
 
@@ -41,7 +42,8 @@ class ReleaseTests(unittest.TestCase):
             marker = installation / transaction.MARKER
             manifest = json.loads(marker.read_text("utf-8"))
             self.assertEqual(manifest["revision"], revision)
-            for name in ("vendor/commonUtils/runtime/updates/transaction.py", "templates/cards/christmas.json",
+            for name in ("vendor/commonUtils/runtime/updates/transaction.py",
+                         *(f"templates/cards/{name}" for name in COLLECTIONS.values()),
                          "src/launch.py", "LaunchSizeToCut_MAC.command", "uv.lock"):
                 self.assertEqual(transaction.digest(installation/name), manifest["files"][name])
             for name in manifest["files"]:

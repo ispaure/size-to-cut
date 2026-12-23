@@ -2,7 +2,7 @@
 from functools import lru_cache
 from math import cos, pi, sin
 
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QPainterPath, QTransform
 
 from .cards import DESIGNS
@@ -65,21 +65,49 @@ def shape(kind, *args):
     raise ValueError(f"Unknown shape {kind}")
 
 
-@lru_cache(maxsize=None)
-def contours(key):
-    paths = []
-    for kind, *args in DESIGNS[key]["shapes"]:
+def expand(elements):
+    """Keep each cut separate, even inside nested symmetry and repeat groups."""
+    for kind, *args in elements:
         if kind == "snow":
             for x, y, r in args:
-                paths.append(shape("oval", x, y, r, r))
-        elif kind == "ring":
-            count, *elements = args
+                yield shape("oval", x, y, r, r)
+        elif kind == "mirror":
+            axis, *pieces = args
+            reflection = QTransform().translate(2*axis, 0).scale(-1, 1)
+            for piece in expand(pieces):
+                yield piece
+                yield reflection.map(piece)
+        elif kind == "row":
+            count, dx, dy, *pieces = args
+            paths = list(expand(pieces))
             for i in range(count):
-                transform = QTransform().translate(50, 50).rotate(i*360/count).translate(-50, -50)
-                paths.extend(transform.map(shape(*element)) for element in elements)
+                for piece in paths:
+                    yield piece.translated(i*dx, i*dy)
+        elif kind == "ring":
+            count, *pieces = args
+            x, y = pieces.pop(0) if isinstance(pieces[0][0], (int, float)) else (50, 50)
+            paths = list(expand(pieces))
+            for i in range(count):
+                transform = QTransform().translate(x, y).rotate(i*360/count).translate(-x, -y)
+                for piece in paths:
+                    yield transform.map(piece)
         else:
-            paths.append(shape(kind, *args))
-    return paths
+            yield shape(kind, *args)
+
+
+@lru_cache(maxsize=None)
+def contours(key):
+    item = DESIGNS[key]
+    if "rows" in item:
+        paths = []
+        for y, row in enumerate(item["rows"]):
+            for x, stitch in enumerate(row):
+                if stitch == "#":
+                    path = QPainterPath()
+                    path.addRoundedRect(QRectF(6*x, 6*y, 4.2, 4.2), .8, .8)
+                    paths.append(path)
+        return tuple(paths)
+    return tuple(expand(item["shapes"]))
 
 
 @lru_cache(maxsize=None)

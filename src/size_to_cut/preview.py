@@ -2,56 +2,65 @@
 from math import cos, pi, sin
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPainterPath, QPen,
+from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPen,
                            QPolygonF, QTransform)
 from PySide6.QtWidgets import QWidget
 
-from .cards import Card, INSET
-from .geometry import pattern
+from .cards import Card, FOIL, INSET, STOCK_SIZES
+from .sheets import sheets
+from .foil import foil_finish
+from .geometry import insert_path, pattern
 
 
-def surface(painter, rect, color, shade=1.):
+def paper_gradient(rect, color, shade):
     gradient = QLinearGradient(rect.topLeft(), rect.bottomRight())
     for stop, light in ((0, 1.04), (.55, 1), (1, .94)):
         gradient.setColorAt(stop, QColor(color).darker(round(100/(shade*light))))
+    return gradient
+
+
+def surface(painter, rect, color, shade=1.):
     painter.setPen(QPen(QColor(46, 39, 25, 52), .22))
-    painter.setBrush(gradient)
+    painter.setBrush(paper_gradient(rect, color, shade))
     painter.drawRect(rect)
 
 
-def cover(painter, leaf, card, shade=1.):
+def cover(painter, leaf, card, shade=1., angle=0., light=.5, grain=.7):
     rect = QRectF(0, 0, leaf.width, card.height)
     surface(painter, rect, card.paper, shade)
     # Recess the backing slightly below the cut paper.
     painter.fillPath(leaf.art.translated(0, .24), QColor(255, 255, 255, 155))
-    painter.fillPath(leaf.art, QColor(card.insert).darker(round(100/shade)))
+    if card.insert_stock == FOIL:
+        ink = foil_finish(leaf.width, card.height, card.insert, shade, angle, light, grain)
+    else:
+        ink = QColor(card.insert).darker(round(100/shade))
+    painter.fillPath(leaf.art, ink)
     painter.save()
     painter.setClipPath(leaf.art)
     painter.strokePath(leaf.art.translated(.18, .28), QPen(QColor(0, 0, 0, 45), .54))
     painter.restore()
-    painter.fillPath(leaf.pen, QColor(card.insert))
+    painter.strokePath(leaf.pen, QPen(QColor(card.insert), .4))
     painter.strokePath(leaf.slits, QPen(QColor(50, 45, 32, 130), .22))
     if card.slots:
-        for x, dx in ((0, 1), (leaf.width, -1)):
-            for y, dy in ((0, 1), (card.height, -1)):
-                tip = QPainterPath()
-                tip.moveTo(x+5*dx, y+5*dy)
-                tip.lineTo(x+11*dx, y+5*dy)
-                tip.lineTo(x+5*dx, y+11*dy)
-                tip.closeSubpath()
-                painter.fillPath(tip, QColor(card.insert))
+        tips = insert_path(leaf.width, card.height, False).subtracted(insert_path(leaf.width, card.height, True))
+        painter.fillPath(tips, ink)
 
 
 def quad(width, height):
     return QPolygonF([QPointF(x, y) for x, y in ((0, 0), (width, 0), (width, height), (0, height))])
 
 
-def project(card, fraction):
-    """Open the front, then the tucked leaf. Positive depth points at the viewer."""
-    w, h = card.width, card.height
+def angles(card, fraction):
     front = pi * min(1., fraction * (2 if card.trifold else 1))
     extra = pi * max(0., 2*fraction-1)
-    yaw, elevation = .29 * (1-fraction*1.5), .27
+    return front, extra, .29 * (1-fraction*1.5)
+
+
+def project(card, fraction):
+    """Open the front, then the tucked leaf. Positive depth points at the viewer."""
+    front, extra, yaw = angles(card, fraction)
+    w, h = card.width, card.height
+    elevation = .27
     distance = 5*h
 
     def corners(origin, width, angle):
@@ -73,9 +82,11 @@ def project(card, fraction):
     return panels
 
 
-def draw_card(p, area, design, fraction):
+def draw_card(p, area, design, fraction, light=.5, white_reverse=False, grain=.7):
     card = design.card
+    p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
     panels = project(card, fraction)
+    front, extra, yaw = angles(card, fraction)
     bounds = panels[0][2].boundingRect()
     for _, _, points in panels:
         bounds = bounds.united(points.boundingRect())
@@ -102,37 +113,71 @@ def draw_card(p, area, design, fraction):
                 p.fillPath(design.inside, QColor("#233531"))
         else:
             leaf = getattr(design, key)
-            reverse = points[1].x() < points[0].x()
-            shade = .85 + .15 * abs(cos(fraction*pi*(2 if card.trifold else 1)))
+            # Test the projected winding. A slanted top edge can still point
+            # right when perspective has already brought the back into view.
+            across, down = points[1]-points[0], points[3]-points[0]
+            reverse = across.x()*down.y() < across.y()*down.x()
+            hinge = front if key == "front" else -extra
+            shade = .85 + .15 * abs(cos(hinge - yaw))
+            # Include the small camera yaw change as the view follows the card.
+            incidence = hinge + .29 - yaw
             if reverse == (key == "extra"):
                 if reverse:
                     p.translate(width, 0)
                     p.scale(-1, 1)
-                cover(p, leaf, card, shade)
+                cover(p, leaf, card, shade, incidence, light, grain)
             else:
                 surface(p, rect, card.paper, shade)
-                surface(p, rect.adjusted(INSET, INSET, -INSET, -INSET), card.insert, shade)
+                inset = insert_path(width, card.height, card.slots)
+                if card.insert_stock == FOIL and not white_reverse:
+                    p.setBrush(foil_finish(width, card.height, card.insert, shade, -incidence, light, grain))
+                else:
+                    color = "#faf9f6" if card.insert_stock == FOIL else card.insert
+                    p.setBrush(paper_gradient(inset.boundingRect(), color, shade))
+                p.drawPath(inset)
+                if card.slots:
+                    p.strokePath(leaf.slits, QPen(QColor(50, 45, 32, 130), .22))
         p.restore()
 
 
 def draw_layout(p, area, design):
-    w, h = design.card.blank
-    scale = min(area.width()/w, area.height()/(h*2+10))
-    p.translate(area.center())
-    p.scale(scale, scale)
-    p.translate(-w/2, -h-5)
-    p.fillPath(design.cut, QColor(design.card.paper))
-    cut = QPen(QColor("#354c49"), .9/scale)
-    p.strokePath(design.cut, cut)
-    p.strokePath(design.slits, cut)
-    p.fillPath(design.pen, QColor("#bb4664"))
-    p.strokePath(design.score, QPen(QColor("#3485df"), 1.6/scale, Qt.PenStyle.DashLine))
-    x = (w - sum(width for width, _ in design.inserts) - (len(design.inserts)-1)*8)/2
-    for width, height in design.inserts:
-        p.setPen(cut)
-        p.setBrush(QColor(design.card.insert))
-        p.drawRect(QRectF(x, h+10, width, height))
-        x += width+8
+    if not design.card.fits:
+        p.setPen(QColor("#943928"))
+        p.drawText(area, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, design.card.fit_error)
+        return
+    pages = list(sheets(design, preview=True))
+    sizes = [STOCK_SIZES[page.sheet] for page in pages]
+    width, height = map(max, zip(*sizes))
+    # Keep all sheets at a common scale, including small square insert stock.
+    choices = []
+    for cols in range(1, len(pages)+1):
+        rows = (len(pages)+cols-1)//cols
+        dx, dy = area.width()/cols, area.height()/rows
+        choices.append((min((dx-12)/width, (dy-32)/height), cols, dx, dy))
+    scale, cols, dx, dy = max(choices)
+    for i, page in enumerate(pages):
+        w, h = sizes[i]
+        x, y = area.left() + i%cols * dx, area.top() + i//cols * dy
+        p.setPen(QColor("#425e56"))
+        p.drawText(QRectF(x, y, dx, 24), Qt.AlignmentFlag.AlignCenter,
+                   f"{page.filename}  × {page.repeats}")
+        p.save()
+        p.translate(x+(dx-w*scale)/2, y+12+(dy-h*scale)/2)
+        p.scale(scale, scale)
+        p.setPen(QPen(QColor("#b9bbb4"), 1/scale))
+        p.setBrush(QColor("#dadbd5"))
+        p.drawRect(QRectF(0, 0, w, h))
+        p.translate((w-page.size[0])/2, (h-page.size[1])/2)
+        for name, path, color, filled in page.layers:
+            if name == "Fold-Score":
+                p.strokePath(path, QPen(QColor("#3485df"), 1.5/scale, Qt.PenStyle.DashLine))
+            elif name == "Greeting-Pen":
+                p.strokePath(path, QPen(QColor("#bb4664"), .4))
+            else:
+                if filled:
+                    p.fillPath(path, QColor(color))
+                p.strokePath(path, QPen(QColor("#354c49"), .75/scale))
+        p.restore()
 
 
 class Preview(QWidget):
@@ -140,6 +185,9 @@ class Preview(QWidget):
         super().__init__()
         self.card = Card()
         self.opening = 0
+        self.light = .5
+        self.grain = .7
+        self.white_reverse = False
         self.flat = False
         self.setMinimumSize(230, 215)
         self.setAccessibleName("Christmas card preview")
@@ -152,6 +200,6 @@ class Preview(QWidget):
             if self.flat:
                 draw_layout(p, area, pattern(self.card))
             else:
-                draw_card(p, area, pattern(self.card), self.opening/100)
+                draw_card(p, area, pattern(self.card), self.opening/100, self.light, self.white_reverse, self.grain)
         finally:
             p.end()

@@ -13,8 +13,9 @@ ROLE = Qt.ItemDataRole.UserRole
 
 
 def sample(template):
-    paper, insert = template["colors"]
-    return Card(design=template["id"], paper=SWATCHES[paper], insert=SWATCHES[insert])
+    first, second = template["colors"]
+    ink = next((color for color in (first, second) if color in ("Berry", "Pine", "Midnight", "Gold")), "Pine")
+    return Card(design=template["id"], insert=SWATCHES[ink])
 
 
 class Tile(QStyledItemDelegate):
@@ -67,11 +68,13 @@ class Gallery(QListWidget):
             item.setToolTip(template["level"] + " · " + template["title"])
         self.setCurrentRow(0)
 
-    def filter(self, query, level):
+    def filter(self, query, level, collection="All"):
         count = 0
         for i, template in enumerate(TEMPLATES):
-            visible = query.casefold().strip() in template["title"].casefold() and (
-                level == 0 or template["level"] == LEVELS[level-1])
+            keywords = " ".join((template["title"], template["id"], template.get("tags", "")))
+            visible = (query.casefold().strip() in keywords.casefold()
+                       and (level == 0 or template["level"] == LEVELS[level-1])
+                       and collection in ("All", template["collection"]))
             self.setRowHidden(i, not visible)
             count += visible
         return count

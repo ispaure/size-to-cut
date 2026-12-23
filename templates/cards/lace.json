@@ -1,0 +1,59 @@
+[
+  {"id":"solstice","title":"Solstice Sun","colors":["Midnight","Gold"],"tags":"sun star ray celestial","shapes":[
+    ["oval",50,50,13,13],["ring",16,["path","M 50 2 L 54 19 L 50 29 L 46 19"],["oval",50,33,1.6,1.6],["oval",58,10,1.7,1.7]]]},
+  {"id":"pinelace","title":"Pine Circle","colors":["Ivory","Pine"],"tags":"christmas trees wreath forest","shapes":[
+    ["ring",10,["tree",50,2,24,12],["star",61.5,14,3.5],["oval",56,30,1.8,1.8]],["star",50,50,16,5,0.48]]},
+  {"id":"tulips","title":"Winter Tulips","colors":["Berry","Ivory"],"tags":"flower buds folk wreath","shapes":[
+    ["ring",8,["path","M 50 24 Q 40 22 41 9 L 46 13 L 50 3 L 54 13 L 59 9 Q 60 22 50 24"],
+      ["oval",50,31,1.6,5],["oval",59,29,2.6,6,24],["oval",67,10,2,2]],
+    ["ring",8,["oval",50,41,1.8,2.5]],["oval",50,50,3.7,3.7]]},
+  {"id":"arctic","title":"Arctic Fern","colors":["Midnight","White"],"tags":"snowflake ice crystal fern","shapes":[
+    ["ring",6,["path","M 50 1 L 52 8 L 52 33 L 50 39 L 48 33 L 48 8"],
+      ["mirror",50,["oval",42,13,2,7,-37],["oval",41,22,1.8,5.2,-45],["oval",43,30,1.7,3,-40]],
+      ["path","M 67 13 L 71 12 L 71 17 L 62 29"],["oval",57.5,37,1.7,1.7]],["star",50,50,8,6,0.55]]},
+  {"id":"lovebirds","title":"Heart Garland","colors":["Blush","Berry"],"tags":"love heart garland","shapes":[
+    ["ring",7,["path","M 50 30 C 48 25 37 18 39 11 Q 43 3 50 13 Q 57 3 61 11 C 63 18 52 25 50 30"],
+      ["oval",67,14,2.5,6,25],["star",60,29,4.5]],["ring",7,["oval",50,36,2.7,3.5]],["star",50,50,8,7,0.6]]},
+  {"id":"ripple","title":"Snow Ripples","colors":["Pine","White"],"tags":"scallop floral mandala","shapes":[
+    ["ring",12,["path","M 42 14 Q 50 -4 58 14 L 55 18 Q 50 9 45 18"],
+      ["path","M 44.5 24 Q 50 14 55.5 24 L 54 27 Q 50 22 46 27"],["oval",50,33,2.6,4]],
+    ["star",50,50,10,8,0.67]]},
+  {"id":"diamond","title":"Ice Diamonds","colors":["Ivory","Midnight"],"tags":"gem jewel nordic geometric","shapes":[
+    ["ring",4,["path","M 50 1 L 61 14 L 50 27 L 39 14"],
+      ["path","M 19 9 L 29 19 L 19 29 L 9 19"],["path","M 25 32 L 32 25 L 39 32 L 32 39"],["mirror",50,["star",33,8,4]],
+      ["path","M 50 30 L 55 34 L 50 38 L 45 34"]],["star",50,50,10,4,0.6]]},
+  {"id":"teardrops","title":"Icicle Drops","colors":["Midnight","Blush"],"tags":"icicles drop snowflake","shapes":[
+    ["ring",12,["path","M 50 1 C 51 10 63 24 50 26 C 37 24 49 10 50 1"],
+      ["oval",60,12,2,2],["oval",55,31,2.1,5,15]],
+    ["ring",6,["oval",50,42,2,3.5]],["oval",50,50,2,2]]},
+  {"id":"mistle","title":"Mistletoe","colors":["Sage","Pine"],"tags":"wreath berry sprigs botanical","shapes":[
+    ["ring",6,["oval",42,13,3.5,9,-30],["oval",58,13,3.5,9,30],["oval",50,29,4,4],
+      ["oval",41,26,3.4,3.4],["oval",59,26,3.4,3.4],["oval",68,18,2,6,30]],
+    ["ring",6,["oval",50,39,2.8,4]],["oval",50,50,3,3]]},
+  {"id":"rose","title":"Cathedral Rose","colors":["Berry","Gold"],"tags":"church window flower rosette stained glass","shapes":[
+    ["ring",10,["path","M 50 26 Q 36 9 50 3 Q 64 9 50 26"],
+      ["path","M 63 10 L 63 19 L 57 30 L 58 20"],["oval",50,33,3,3]],
+    ["ring",5,["oval",50,42,3,4]],["oval",50,50,2,2]]},
+  {"id":"sunburst","title":"Comet Trails","colors":["Pine","Gold"],"tags":"fireworks new year star celestial","shapes":[
+    ["ring",9,["star",50,10,7,4,0.4],["oval",50,28,1.8,8],
+      ["oval",64,11,2,2],["oval",61.6,18,2.5,2.5],["oval",58.5,26.5,3.2,3.2]],
+    ["star",50,50,10,9,0.62]]},
+  {"id":"dahlia","title":"Snow Dahlia","colors":["Ivory","Berry"],"tags":"flower petals floral","shapes":[
+    ["ring",12,["path","M 50 1 Q 65 15 50 24 Q 35 15 50 1"],["oval",60.5,11,1.6,1.6]],
+    ["ring",8,["path","M 50 28 Q 59 36 50 42 Q 41 36 50 28"]],["oval",50,50,4,4]]},
+  {"id":"ferris","title":"Toy Wheel","colors":["Midnight","Ivory"],"tags":"wheel carnival christmas market","shapes":[
+    ["ring",12,["box",43,3,14,9],["oval",50,18,3,3],["path","M 47 24 L 53 24 L 51 40 L 49 40"],
+      ["oval",59,16,1.8,1.8]],["oval",50,50,6,6]]},
+  {"id":"whirl","title":"Winter Swirl","colors":["Pine","Blush"],"tags":"spiral swirl frost","shapes":[
+    ["ring",8,["path","M 50 37 Q 56 19 79 16 Q 80 23 76 26 Q 59 24 50 37"],
+      ["oval",60,8,2.8,7,73],["oval",58,35,2,2],["oval",66,31,2,2]],
+    ["star",50,50,10,8,0.58]]},
+  {"id":"flame","title":"Candle Ring","colors":["Berry","Ivory"],"tags":"advent wreath candle flames","shapes":[
+    ["ring",8,["path","M 50 2 C 51 9 60 13 50 19 C 40 15 50 9 50 2"],
+      ["box",46,22,8,13],["star",64,16,6],["oval",58,31,1.8,1.8]],
+    ["star",50,50,10,8,0.5]]},
+  {"id":"wind","title":"Compass Rose","colors":["Midnight","Gold"],"tags":"star compass winter wind","shapes":[
+    ["ring",4,["path","M 50 1 L 58 30 L 50 41 L 42 30"],["path","M 61 39 L 71 23 L 81 19 L 77 29"],
+      ["oval",79,37,4,1.8,-12],["oval",66,17,2.7,6,25],["oval",61,29,1.7,1.7],
+      ["oval",61,9,1.6,1.6],["oval",75,8,1.6,1.6]],["star",50,50,6,4,0.6]]}
+]

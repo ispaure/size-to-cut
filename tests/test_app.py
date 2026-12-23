@@ -5,9 +5,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tests import support
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from size_to_cut import APP_NAME
 from size_to_cut.app import create_application
 from size_to_cut.window import MainWindow
@@ -42,6 +45,32 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(self.window.windowTitle(), "Size to Cut")
         self.assertEqual(self.app.applicationName(), APP_NAME)
 
+    def test_gallery_drag_restore_and_reset(self):
+        with tempfile.TemporaryDirectory() as folder, patch("size_to_cut.window.user_folder", return_value=Path(folder)):
+            def open_editor():
+                editor = MainWindow()
+                self.addCleanup(editor.close)
+                editor.resize(1440, 850)
+                editor.show()
+                self.app.processEvents()
+                return editor
+
+            editor = open_editor()
+            gallery = editor.gallery
+            self.assertGreater(gallery.visualItemRect(gallery.item(2)).top(), 0)
+            editor.splitter.moveSplitter(540, 1)
+            self.app.processEvents()
+            self.assertEqual(gallery.visualItemRect(gallery.item(3)).top(), 0)
+            self.assertFalse(editor.preview.isHidden())
+            width = editor.splitter.sizes()[0]
+            editor.close()
+            restored = open_editor()
+            self.assertEqual(restored.splitter.sizes()[0], width)
+            QTest.mouseDClick(restored.splitter.handle(1), Qt.MouseButton.LeftButton)
+            self.app.processEvents()
+            self.assertEqual(restored.splitter.sizes()[0], 284)
+            restored.close()
+
     def test_card_editor(self):
         self.assertGreaterEqual(self.window.gallery.count(), 20)
         self.assertTrue(self.window.export_button.isEnabled())
@@ -56,8 +85,8 @@ class MainWindowTests(unittest.TestCase):
         editor = self.window
         editor.search.setText("evergreen")
         self.assertEqual(editor.count.text(), "1 design")
-        editor.gallery.setCurrentRow(3)
-        editor.name.setText("Alice")
+        editor.gallery.setCurrentItem(editor.gallery.findItems("Evergreen", Qt.MatchFlag.MatchExactly)[0])
+        editor.name.setPlainText("Alice")
         editor.greeting.clear()
         editor.message.setPlainText("See you soon!")
         editor.scale.setValue(68)
@@ -69,7 +98,7 @@ class MainWindowTests(unittest.TestCase):
         editor.reset()
         editor.load(saved)
         self.assertEqual(editor.card, saved)
-        self.assertEqual(editor.name.text(), "Alice")
+        self.assertEqual(editor.name.toPlainText(), "Alice")
         self.assertEqual(editor.scale.value(), 68)
         self.assertEqual(editor.preview.card, saved)
         self.assertFalse(editor.gallery.isRowHidden(editor.gallery.currentRow()))

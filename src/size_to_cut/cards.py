@@ -13,51 +13,130 @@ SIZES = {
     "R10": (3.5, 4.9), "R20": (4.25, 5.5), "R30": (4.5, 6.25),
     "R40": (4.75, 6.6), "S40": (4.75, 4.75), "5 × 7": (5, 7),
 }
+LETTER = "Letter · 8.5 × 11 in"
+SMALL = "6 × 6 in"
+ESSENTIALS = "Essentials"
+FOIL = "Primary Foil"
+OTHER = "Other"
+INSERT_STOCKS = {ESSENTIALS: SMALL, FOIL: LETTER, OTHER: None}
+REFERENCES = {"White Dove": "9515852562", ESSENTIALS: "9515812596", FOIL: "9515852593"}
 SHEETS = {
     "12 × 12 in": (304.8, 304.8),
     "12 × 24 in": (304.8, 609.6),
-    "Letter · 8.5 × 11 in": (215.9, 279.4),
+    LETTER: (215.9, 279.4),
     "A4 · 210 × 297 mm": (210, 297),
 }
+STOCK_SIZES = {**SHEETS, SMALL: (152.4, 152.4)}
+
+
+def fits_sheet(size, sheet):
+    # Reserve a quarter inch at each edge and allow turning the stock.
+    return all(part <= side - INCH / 2 + 1e-6
+               for part, side in zip(sorted(size), sorted(STOCK_SIZES[sheet])))
+
+
 LEVELS = ("Simple", "Detailed", "Intricate")
 SWATCHES = {
     "Ivory": "#fffaf0", "White": "#ffffff", "Pine": "#145447", "Berry": "#a12e42",
     "Gold": "#c69848", "Midnight": "#213751", "Sage": "#9bb4a4", "Blush": "#ebbdad",
 }
-TEMPLATES = json.loads((PROJECT_ROOT / "templates/cards/christmas.json").read_text("utf-8"))
+CATALOGUE = PROJECT_ROOT / "templates/cards"
+COLLECTIONS = {
+    "Papercuts": "papercuts.json", "Classics": "christmas.json",
+    "Folk art": "folk.json", "Lace": "lace.json", "Stitches": "stitches.json",
+}
+
+
+def catalogue():
+    for collection, file in COLLECTIONS.items():
+        for item in json.loads((CATALOGUE / file).read_text("utf-8")):
+            yield {"collection": collection, "level": "Intricate", **item}
+
+
+TEMPLATES = list(catalogue())
 DESIGNS = {item["id"]: item for item in TEMPLATES}
+BORDERS = ("No border", "Starlight", "Laurel", "Stitched")
+FONTS = ("Classic", "Italic", "Modern")
+PRINT_SIZES = ("Match sheet", "Letter", "A4")
 INSET = 5  # Clearance around each insert
 TUCK = 3   # Shorten the inner leaf so it clears the spine
 
 
 @dataclass(frozen=True)
 class Card:
-    design: str = TEMPLATES[0]["id"]
+    design: str = "alpine"
     size: str = "R20"
-    sheet: str = next(iter(SHEETS))
+    sheet: str = LETTER
+    insert_stock: str = ESSENTIALS
     trifold: bool = False
     slots: bool = True
     scale: int = 94
-    paper: str = SWATCHES["Ivory"]
+    paper: str = SWATCHES["White"]
     insert: str = SWATCHES["Pine"]
-    greeting: str = "Merry Christmas"
+    greeting: str = ""
+    score: bool = False
+    pair_inserts: bool = True
+    copies: int = 1
+    handwrite: bool = True
     name: str = ""
     message: str = "Wishing you peace and joy\nthis holiday season."
 
+    border: str = BORDERS[0]
+    flap_design: str = "north"
+    font: str = FONTS[0]
+    print_size: str = PRINT_SIZES[0]
+
     def __post_init__(self):
-        for field, options in ((self.design, DESIGNS), (self.size, SIZES), (self.sheet, SHEETS)):
+        for field, options in ((self.design, DESIGNS), (self.flap_design, DESIGNS),
+                               (self.insert_stock, INSERT_STOCKS), (self.size, SIZES), (self.sheet, SHEETS), (self.font, FONTS),
+                               (self.border, BORDERS), (self.print_size, PRINT_SIZES)):
             if not isinstance(field, str) or field not in options:
-                raise ValueError("Unknown design, size or sheet")
+                raise ValueError("Unknown card setting")
         for color in (self.paper, self.insert):
             if not isinstance(color, str) or not re.fullmatch("#[0-9a-fA-F]{6}", color):
                 raise ValueError("Invalid paper color")
         if type(self.scale) is not int or not 60 <= self.scale <= 100:
             raise ValueError("Invalid motif size")
-        if type(self.trifold) is not bool or type(self.slots) is not bool:
+        if type(self.copies) is not int or not 1 <= self.copies <= 100:
+            raise ValueError("Invalid card quantity")
+        if any(type(flag) is not bool for flag in (self.trifold, self.slots, self.handwrite,
+                                                    self.score, self.pair_inserts)):
             raise ValueError("Invalid construction")
-        for value, limit in ((self.greeting, 40), (self.name, 32), (self.message, 400)):
+        for value, limit in ((self.greeting, 40), (self.name, 3200), (self.message, 400)):
             if not isinstance(value, str) or len(value) > limit or "\0" in value:
                 raise ValueError("Invalid card text")
+
+    @property
+    def recipients(self):
+        if self.handwrite:
+            return ("",)
+        return tuple(part.strip() for part in self.name.splitlines() if part.strip()) or ("",)
+
+    @property
+    def quantity(self):
+        return self.copies * len(self.recipients)
+
+    @property
+    def spare(self):
+        return self.insert_stock == FOIL and self.pair_inserts and not self.trifold and self.quantity % 2 == 1
+
+    @property
+    def insert_count(self):
+        return self.quantity * (2 if self.trifold else 1) + int(self.spare)
+
+    @property
+    def insert_sheet(self):
+        return INSERT_STOCKS[self.insert_stock] or self.sheet
+
+    @property
+    def front_stock(self):
+        return "White Dove" if self.sheet == LETTER and self.paper.lower() == "#ffffff" else OTHER
+
+    @property
+    def printer(self):
+        if self.print_size == "Match sheet":
+            return "A4" if self.sheet.startswith("A4") else "Letter"
+        return self.print_size
 
     @property
     def template(self):
@@ -80,10 +159,16 @@ class Card:
         return 2 * self.width + self.flap, self.height
 
     @property
+    def fit_error(self):
+        if not fits_sheet(self.blank, self.sheet):
+            return "The unfolded card needs a larger sheet or a smaller finished size."
+        if not fits_sheet((self.width - 2*INSET, self.height - 2*INSET), self.insert_sheet):
+            return "Insert too large for 6 × 6. Choose Primary Foil or switch to R10, R20 or S40."
+        return ""
+
+    @property
     def fits(self):
-        # Reserve a quarter inch at each edge and allow turning the stock.
-        return all(part <= side - INCH / 2 + 1e-6
-                   for part, side in zip(sorted(self.blank), sorted(SHEETS[self.sheet])))
+        return not self.fit_error
 
     @property
     def folds(self):
@@ -101,7 +186,9 @@ def load_presets(path: Path | None = None):
     data = json.loads(file.read_text("utf-8"))
     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cards"), dict):
         raise ValueError("Unsupported preset file")
-    return {name: Card(**fields) for name, fields in data["cards"].items()}
+    # Original presets printed their inside text. Keep that choice when loading them.
+    legacy = {"handwrite": False, "score": True, "pair_inserts": False, "insert_stock": OTHER}
+    return {name: Card(**{**legacy, **fields}) for name, fields in data["cards"].items()}
 
 
 def write_presets(cards, path: Path | None = None):

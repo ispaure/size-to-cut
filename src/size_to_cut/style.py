@@ -12,6 +12,8 @@ QWidget {color:#213b35; font-size:13px;}
 QDialog, QMenu {background:#ffffff;}
 QMenu::item:selected {background:#d7ece3;}
 QWidget#root, QWidget#side, QWidget#tools, QWidget#top, QScrollArea, QListView { background:#ffffff; }
+QSplitter::handle:horizontal {background:#e2e6e1; border:2px solid white;}
+QSplitter::handle:horizontal:hover, QSplitter::handle:horizontal:pressed {background:#368369; border-color:#d6ebe2;}
 QWidget#board {background:#edece6; border-left:1px solid #dedfd9; border-right:1px solid #dedfd9;}
 QLabel { background:transparent; border:0; }
 QLabel#brand {font-weight:700; font-size:18px;}

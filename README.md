@@ -1,6 +1,6 @@
 # Size to Cut
 
-Make Christmas cards from flat cardstock and a contrasting insert. Browse 24 designs by difficulty,
+Make Christmas cards from flat cardstock and a contrasting insert. Browse 96 designs by collection or difficulty,
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
@@ -27,26 +27,63 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
 
 ## Make your first card
 
-1. Choose **Simple → Evergreen**, White card and Pine insert. Use **Corner slots** to hold the
-   backing without glue. Clear the front greeting to skip pen work. Clear the recipient and
-   message to skip the printed panel.
-2. Choose a finished size and the actual flat sheet. Start with R20 on a 12 × 12 inch sheet.
-   **Cut layout** shows the outside of the blank and the separate backing pieces. The editor
-   reserves a quarter inch per edge and allows rotating the blank. Some tri-fold cards need
-   the long mat. The templates use flat stock on a regular mat, even for the
-   [standard Cricut card sizes](https://help.cricut.com/hc/en-us/articles/360009373414-Which-mats-can-I-use-with-my-Cricut-machine).
-3. **Save preset** stores the complete design in `presets.json` in your per-user folder.
-   Recall it from **Presets**. **Export files** creates a new folder without overwriting earlier
-   exports. Each includes assembly instructions and a materials CSV for shopping or planning.
-4. Upload **cut-only.svg** for a blade-only cut and crease by hand, or **card.svg** for scoring
-   and pen work. Use one of these files. Check the physical size against Instructions.txt.
-   **Change blue fold lines to Score or delete them and crease by hand.** Set any greeting to
-   **Pen** for outlined lettering or delete it. Leave the windows, perimeter and slots on
-   **Basic Cut**. [Attach the card layers](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space)
-   before Make. Upload each insert SVG separately. Test fine details on scrap.
-5. Turn over the blank and slip the insert corners through the slots or use tape. Print the
-   optional **message.pdf** at actual size on Letter paper (A4 if selected), trim and glue to
-   the uncut panel. For a tri-fold, tuck the short star panel in first.
+1. Choose **Simple → Evergreen** for a single tree opening, or search for **Forest Crown** for
+   a more intricate design. Drag the divider next to the gallery to see more columns.
+   The app remembers the width. Double-click the divider to return to two columns.
+   Start with **R20**, **Single fold** and **Corner slots**.
+2. Choose the insert paper and color. The defaults use Recollections White Dove for the
+   blank and Essentials for the insert. The star saves favorite colors separately for each
+   pack. Use **+** to match your own paper. **Keep colors** preserves your choices as you
+   browse designs. Drag **Open** to check the inside.
+3. Select **Cut layout** for the sheets. Each preview shows one SVG. The number next to its
+   name tells you how many times to cut that sheet. The blue dashed crease is just a guide
+   when you choose **Crease by hand**. **Save preset** stores your settings in
+   `presets.json` in your per-user folder. Open them again from **Presets**.
+4. Choose **Export files** and open **Start here.html** in the new folder for illustrated
+   instructions. **Instructions.txt** has the same steps. **materials.csv** lists the
+   paper references, layout dimensions, piece counts and sheets to cut.
+5. Upload **cut-only.svg** to Cricut Design Space. Check its overall dimensions, including
+   any rotation, against the guide. Leave the perimeter, windows and slots on **Basic Cut**.
+   [Attach the card layers](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space)
+   before Make. Cut the white sheet on a regular mat. Try fine details on scrap first.
+6. On a fresh canvas, upload **insert.svg** and cut the colored rectangles on the specified
+   paper. Keep the larger intact white blank and the solid rectangles. Discard the shapes
+   that came out of the white front. Follow the guide for extra files in larger batches.
+7. With the front design on the right, crease the blank at the measurements in the guide.
+   Turn it over. Tuck the corners of an insert into the diagonal slots with the color
+   facing through the design. Leave each rectangle intact. Its four tips show through the
+   front and the white paper covers them on the inside. Write on the blank panel and fold the cover over it.
+   The defaults require no pen, scoring tool, printer or adhesive.
+
+### Paper and finished sizes
+
+The app leaves ¼ inch clear on each edge and can rotate the layout. It blocks an oversized
+blank or insert instead of scaling it down. These are flat sheets for use on a regular mat.
+
+| Recollections paper | Pack reference | Sheet | Layout |
+| --- | --- | --- | --- |
+| White Dove | 9515852562 | 8½ × 11 in | All single folds. Only R10 fits as a tri-fold. |
+| Essentials solid core | 9515812596 | 6 × 6 in | One insert per sheet. R10, R20 and S40 fit. |
+| Primary Foil | 9515852593 | 8½ × 11 in | Two inserts per sheet for all six sizes. An odd order includes a spare by default. |
+
+References are the numbers on the packs. Primary Foil includes red, orange, yellow, green
+and blue. The preview simulates reflections as you open the card. Move **Foil light** to
+see the highlights travel across a closed card. Adjust **Foil texture** for a smoother or
+more pebbled finish. Select **Back · matte white** for sheets
+with a white reverse. Lighting and reverse settings only affect the preview. Screen colors
+and shine are estimates. **Other** uses the selected card sheet
+size and includes Cricut sampler swatches. A tri-fold takes two inserts, one for the cover
+and one slightly narrower for the short panel. Fold the short panel inward first.
+
+### Optional tools and messages
+
+- Adding a front greeting or choosing a scoring tool replaces **cut-only.svg** with
+  **card.svg**. Set the greeting to **Pen** for outline lettering and blue folds to **Score**
+  in Design Space. Delete any tool layers you will omit before attaching. Never cut a fold.
+- **Handwrite** ignores saved names and message text. **Print & trim** creates a separate
+  **message.pdf** when there is text. Put one recipient per line for a batch. Print once
+  at actual size on Letter or A4, trim and glue one panel inside each card. Inside text
+  never goes into a cutting file.
 
 ## Updates
 

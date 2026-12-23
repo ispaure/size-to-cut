@@ -1,0 +1,89 @@
+[
+ {"id":"bridge","title":"Stone Bridge","colors":["Midnight","Ivory"],"tags":"village river ice reflection","shapes":[
+   ["moon",58,13,11],["star",27,13,6],["star",79,24,5],
+   ["mirror",50,["tree",11,23,26,16],["tree",29,25,24,14],
+     ["path","M 3 70 L 3 57 L 22 57 Q 14 61 14 70"],["path","M 37 70 Q 37 61 29 57 L 47 57 L 47 70"],
+     ["oval",25,77,17,1.7],["oval",34,84,13,1.8],["oval",17,91,10,1.6],
+     ["snow",[8,11,2],[31,20,2],[43,32,1.6],[43,44,1.6]]],["box",2,52,96,2.6],["oval",50,94,13,2]]},
+ {"id":"traincar","title":"Ski Lift","colors":["Pine","Gold"],"tags":"gondola mountains ski cable snow","shapes":[
+   ["path","M 1 25 L 98 1 L 98 5 L 1 29"],["box",47,22,5,7],["box",29,32,42,5],
+   ["path","M 27 40 L 33 40 L 33 57 L 23 57"],["row",3,10,0,["box",36,40,7,17]],
+   ["path","M 66 40 L 72 40 L 76 57 L 66 57"],["path","M 23 60 L 76 60 L 68 74 L 31 74"],
+   ["tree",12,48,31,17],["tree",88,44,35,17],["star",83,24,7],["star",15,9,5],
+   ["snow",[8,39,2],[24,33,1.5],[35,7,2],[64,24,2],[93,36,1.7],[81,41,1.6]],
+   ["path","M 4 85 Q 50 73 96 85 Q 52 81 4 94"],["oval",73,93,17,2]]},
+ {"id":"aurora","title":"Aurora Lake","colors":["Midnight","Sage"],"tags":"northern lights night forest lake","shapes":[
+   ["path","M 6 43 C 20 7 47 48 88 3 C 61 54 21 19 6 43"],
+   ["path","M 22 41 C 50 31 70 46 94 11 Q 81 49 22 41"],
+   ["star",16,16,5],["star",47,9,7],["snow",[5,24,1.7],[33,16,2],[62,12,1.7],[92,38,1.7],[78,48,2]],
+   ["row",6,16,0,["tree",10,50,21,13]],["box",4,74,92,3],
+   ["mirror",50,["oval",26,82,19,1.8],["oval",34,88,12,1.5],["oval",19,95,10,1.6]],["oval",50,95,11,2]]},
+ {"id":"mill","title":"Windmill","colors":["Ivory","Midnight"],"tags":"village windmill barn field","shapes":[
+   ["ring",4,[50,33],["path","M 48 24 L 40 6 L 50 2 L 52 24"]],["oval",50,33,5,5],
+   ["path","M 39 53 L 44 54 L 40 81 L 31 81"],["path","M 57 67 L 62 66 L 68 81 L 59 81"],
+   ["box",46,69,8,12],["tree",14,48,32,18],["tree",84,52,28,19],["star",13,15,6],["star",76,10,6],
+   ["snow",[24,23,1.6],[11,34,1.7],[28,45,2],[72,47,2],[89,26,2],[65,19,1.7]],
+   ["oval",50,87,45,2],["oval",50,94,24,1.8]]},
+ {"id":"cabin","title":"Log Cabin","colors":["Berry","Ivory"],"tags":"house chimney winter log fire","shapes":[
+   ["path","M 4 50 L 50 11 L 70 28 L 70 17 L 78 17 L 78 35 L 96 50 L 82 50 L 50 23 L 18 50"],
+   ["star",50,39,9],["mirror",50,["row",6,0,6,["box",13,54,9,3]],["row",2,0,6,["box",25,77,13,3]],
+     ["row",2,8,0,["row",2,0,10,["box",25,56,5,7]]],["star",13,12,6],["snow",[8,31,2],[32,12,2],[37,5,1.7]]],
+   ["box",42,55,16,31],["box",8,92,84,4]]},
+ {"id":"snowdrop","title":"Snowdrops","colors":["Pine","White"],"tags":"flower bloom botanical leaves garden","shapes":[
+   ["mirror",50,["path","M 45 89 C 38 39 41 2 20 26 Q 21 12 32 13 Q 47 12 48 89"],
+     ["path","M 14 30 Q 21 25 28 30 L 34 53 L 25 46 L 21 55 L 17 46 L 8 53"],
+     ["path","M 10 61 Q 30 63 40 92 Q 14 85 10 61"],["oval",32,62,2.8,8,-23],
+     ["star",7,19,5],["snow",[19,7,2],[41,6,2],[7,35,1.7],[10,84,2],[25,93,2]]],
+   ["star",50,19,5],["oval",50,96,9,1.8]]},
+ {"id":"cuckoo","title":"Cuckoo Clock","colors":["Pine","Gold"],"tags":"midnight clock time new year cabin","shapes":[
+   ["path","M 14 31 L 50 2 L 86 31 L 76 31 L 50 11 L 24 31"],
+   ["ring",12,[50,44],["oval",50,25,2.2,2.2]],
+   ["path","M 48 30 L 52 30 L 52 43 L 59 50 L 56 53 L 48 46"],
+   ["mirror",50,["box",20,35,5,29],["box",29,72,3,11],["oval",30.5,90,3,4],["star",10,48,5],["oval",11,70,2,7]],
+   ["box",16,67,68,3],["box",48,72,4,10],["oval",50,91,6,6]]},
+ {"id":"harbor","title":"Harbor Light","colors":["Midnight","Gold"],"tags":"lighthouse ocean seashore star","shapes":[
+   ["path","M 31 22 L 50 9 L 69 22"],["box",35,25,7,10],["box",45,25,10,10],["box",58,25,7,10],["box",30,38,40,4],
+   ["path","M 38 45 L 62 45 L 63 53 L 36 57"],["path","M 35 61 L 64 57 L 66 66 L 33 70"],["path","M 32 74 L 67 70 L 69 80 L 30 80"],
+   ["mirror",50,["path","M 3 22 L 30 28 L 30 33 L 3 38"],["star",15,9,5],["star",17,58,7],
+     ["snow",[7,46,1.7],[8,75,1.8],[29,48,2],[33,6,2],[21,78,1.7]],
+     ["oval",25,86,19,2],["oval",32,94,14,2]]]},
+ {"id":"vase","title":"Winter Bouquet","colors":["Berry","Ivory"],"tags":"flowers vase bouquet leaves","shapes":[
+   ["ring",7,[50,17],["oval",50,7,2.5,5]],["oval",50,17,2.5,2.5],["box",48,36,4,16],
+   ["mirror",50,["oval",29,42,4,11,-44],["oval",16,48,9,3,9],["oval",22,24,4,11,-51],["oval",36,27,2,2],
+     ["star",9,10,4],["snow",[27,7,2],[12,34,2],[13,62,2],[12,78,1.7]]],
+   ["box",23,55,54,6],["row",5,10,0,["path","M 26 65 L 34 65 L 30 82"]],["box",30,86,40,6]]},
+ {"id":"chimney","title":"Santa Boots","colors":["Berry","White"],"tags":"santa chimney boots bricks","shapes":[
+   ["mirror",50,["path","M 30 19 L 17 18 Q 9 8 23 6 L 40 6 L 42 20"],["box",26,24,18,6],
+     ["path","M 27 33 L 43 33 L 48 49 L 31 49"],["star",13,36,6],["snow",[9,22,1.8],[21,46,1.7]]],
+   ["box",10,52,80,7],["row",2,0,17,["row",4,17,0,["box",17,62,14,6]]],["row",3,17,0,["box",25,71,14,5]],["box",11,89,78,5]]},
+ {"id":"bellsong","title":"Hand Chimes","colors":["Pine","Gold"],"tags":"music bells carol chimes","shapes":[
+   ["row",3,30,0,["box",18,10,4,22],["oval",20,39,4,4],["path","M 7 70 Q 11 67 12 55 Q 20 37 28 55 Q 29 67 33 70"],
+     ["box",7,73,26,4],["oval",20,83,4,3],["star",9,20,4],["oval",29,32,2,2]],
+   ["row",6,14,0,["oval",15,93,5,2]]]},
+ {"id":"match","title":"Snow Skis","colors":["Midnight","White"],"tags":"winter skis poles sports","shapes":[
+   ["mirror",50,["path","M 35 95 L 35 18 Q 35 7 45 3 L 45 95"],
+     ["box",20,18,3.5,75],["box",16,7,11,8],["star",8,42,5],["star",9,74,6],
+     ["snow",[8,15,2],[13,29,2],[29,36,1.8],[9,58,2],[28,65,2],[10,92,1.8]]],
+   ["row",6,0,14,["oval",50,18,2,4]]]},
+ {"id":"mailbox","title":"North Pole Post","colors":["Berry","Ivory"],"tags":"mailbox letter post mail","shapes":[
+   ["path","M 9 46 L 9 30 Q 9 20 21 20 Q 33 20 33 30 L 33 46"],
+   ["path","M 36 46 L 36 31 Q 36 24 31 20 L 57 20 L 57 46"],["box",60,5,6,41],["box",69,5,20,10],
+   ["path","M 69 46 L 69 20 Q 90 18 90 33 L 90 46"],["box",5,50,90,5],["box",44,59,12,30],
+   ["mirror",50,["tree",19,60,28,18],["star",33,70,5],["snow",[7,66,1.8],[36,85,1.7],[6,82,1.7]]],["oval",50,94,41,2]]},
+ {"id":"lotus","title":"Paper Fans","colors":["Ivory","Berry"],"tags":"paper fan angel art deco","shapes":[
+   ["path","M 50 60 L 41 12 Q 50 5 59 12"],["mirror",50,
+     ["path","M 44 61 L 24 23 L 37 15"],["path","M 40 64 L 10 37 L 21 28"],["path","M 36 67 L 3 54 L 7 42"],
+     ["path","M 31 70 L 8 76 L 4 61"],["oval",27,80,10,3,-23],["star",12,12,5],
+     ["snow",[26,9,2],[38,5,1.7],[7,24,1.6],[12,89,2],[32,92,2]]],
+   ["oval",50,75,9,9],["path","M 46 88 L 54 88 L 57 97 L 43 97"]]},
+ {"id":"treefarm","title":"Tree Farm","colors":["Pine","Ivory"],"tags":"tractor forest cabin winter farm","shapes":[
+   ["row",4,24,0,["tree",14,8,28,17],["star",23,9,3.5]],
+   ["path","M 4 49 Q 35 30 96 44 Q 50 40 4 57"],
+   ["path","M 8 67 Q 45 39 94 51 L 94 57 Q 42 49 8 76"],
+   ["row",3,22,0,["tree",38,63,26,16]],["oval",50,95,42,2],["snow",[8,87,2],[17,83,1.7],[28,68,1.6],[95,69,1.6]]]},
+ {"id":"birdhouse","title":"Birdhouse","colors":["Berry","Ivory"],"tags":"bird house tree garden nest","shapes":[
+   ["box",48,2,4,13],["path","M 14 44 L 50 18 L 86 44 L 74 44 L 50 27 L 26 44"],
+   ["oval",50,49,12,12],["box",20,48,6,30],["box",74,48,6,30],["box",30,65,40,6],["box",14,81,72,4],
+   ["mirror",50,["star",18,19,6],["oval",9,57,2.5,8,-25],["oval",9,72,3,6,-38],["oval",33,55,2,6],
+     ["snow",[7,34,2],[34,10,2],[6,8,1.7],[27,94,2]]],["box",43,89,14,8]]}
+]

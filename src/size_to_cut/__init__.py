@@ -2,4 +2,4 @@
 
 APP_NAME = "Size to Cut"
 APP_ID = "io.github.ispaure.sizetocut"
-__version__ = "0.1.0"
+__version__ = "0.2.0"
