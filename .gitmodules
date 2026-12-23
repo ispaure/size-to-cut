@@ -1,0 +1,4 @@
+[submodule "vendor/commonUtils"]
+	path = vendor/commonUtils
+	url = https://github.com/ispaure/commonUtils.git
+	branch = main
