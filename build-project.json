@@ -58,6 +58,7 @@
   },
   "commands": {
     "source": [
+      "build-project.json",
       "build-tests.json",
       "pyproject.toml",
       "uv.lock",
@@ -72,6 +73,7 @@
       "vendor/commonUtils/LICENSE.md",
       "vendor/commonUtils/__init__.py",
       "vendor/commonUtils/launchers",
+      "vendor/commonUtils/filesystem",
       "vendor/commonUtils/persistence",
       "vendor/commonUtils/runtime"
     ],
@@ -87,7 +89,8 @@
           ],
           "environment": {
             "QT_QPA_PLATFORM": "offscreen",
-            "PYTHONDONTWRITEBYTECODE": "1"
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "SIZETOCUT_USER_FOLDER": "{source}/../smoke-user"
           },
           "effect": "test",
           "timeout": 300
@@ -100,5 +103,15 @@
       "docs",
       "vendor/commonUtils"
     ]
+  },
+  "command_storage": {
+    "generated": {
+      "Run Smoke": [
+        "smoke-user"
+      ]
+    },
+    "keep": 3,
+    "age_days": 1,
+    "keep_completed": 2
   }
 }

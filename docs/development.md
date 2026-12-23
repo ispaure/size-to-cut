@@ -22,7 +22,7 @@
    env -u CLAUDE_CODE_MESSAGING_TOKEN PYTHONDONTWRITEBYTECODE=1 "$BM" check-project --project io.github.ispaure.sizetocut --strict
    ```
 
-4. Save a Test preset once (`{"operation": "Test", "target": "host", "backend": "Local"}` in a
+4. Save a Test preset once (`{"operation": "Test", "platform": "host", "backend": "Local"}` in a
    file under `tmp/scratch/`, then `"$BM" save-preset Test --project io.github.ispaure.sizetocut
    --file <it>`), or pick **Test** in the Manager's app.
 
@@ -72,8 +72,10 @@ apps) and locked in `uv.lock`. After changing them, run `uv lock` and commit bot
   `tests/run_tests.py` with the project's `.venv` interpreter, offscreen Qt and no bytecode.
   `skipped_tests: fail` fails any skip except those in `expected_skips`: tests that need Git skip
   in a capture, which has no `.git`.
-- **Run Smoke** runs `src/launch.py --smoke` with the same interpreter.
-- `commands.source` is what captures hold; `commands.excluded` is what they leave out on purpose.
+- **Run Smoke** runs `src/launch.py --smoke` with the same interpreter, with a throwaway
+  per-user folder, `smoke-user/`, beside the capture instead of yours. `command_storage`
+  declares that folder, so the Manager's storage maintenance removes old run workspaces.
+- `commands.source` is what captures hold (`build-project.json` too, since the tests read it); `commands.excluded` is what they leave out on purpose.
   Only the commonUtils folders the app, launchers and tests use are captured.
 - There is no `journey`: nothing is delivered. `layout.upstream` is empty: every folder is the
   project's own.
