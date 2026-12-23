@@ -127,7 +127,8 @@ uses the macOS project interpreter. No signing or device configuration is requir
 
    The Package step takes the runtime files from the Manager capture, verifies the checkout,
    creates a single-root ZIP with a commit and SHA-256 file manifest, then smoke-tests an
-   extracted copy. The run folder in the Manager result holds `artifacts/release.zip`.
+   extracted copy. The run's `artifacts/index.json` maps
+   `release.zip` to its retained filename, currently `release-zip-0.zip`.
 3. Publish the tested commit and a new stable tag (`vX.Y.Z`) to GitHub. Create a release
    for the tag with **release.zip** attached. For example with the GitHub CLI, set
    `TAG` to the new tag and `RUN` to the Package run directory, then run
@@ -135,7 +136,9 @@ uses the macOS project interpreter. No signing or device configuration is requir
    ```sh
    git tag "$TAG"
    git push --atomic origin main "$TAG"
-   gh release create "$TAG" "$RUN/artifacts/release.zip" --verify-tag --generate-notes
+   mkdir -p tmp/scratch
+   cp "$RUN/artifacts/release-zip-0.zip" tmp/scratch/release.zip
+   gh release create "$TAG" tmp/scratch/release.zip --verify-tag --generate-notes
    run_manager start --preset "Verify Release"
    ```
 
