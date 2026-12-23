@@ -58,7 +58,7 @@ class StockTests(unittest.TestCase):
         self.assertEqual(insert[0].get("fill"), card.insert)
         self.assertIn("One spare insert", (folder/"Start here.html").read_text("utf-8"))
         self.assertIn("9515852593", (folder/"materials.csv").read_text("utf-8"))
-        for pair, expected in ((True, [(2, 2)]), (False, [(2, 1), (1, 1)])):
+        for pair, expected in ((True, [(2, 2)]), (False, [(3, 1)])):
             batch = replace(card, copies=3, pair_inserts=pair)
             self.assertEqual([(p.pieces, p.repeats) for p in sheets(pattern(batch))
                               if p.material == "Insert"], expected)

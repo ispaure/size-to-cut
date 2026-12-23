@@ -81,6 +81,7 @@ class Card:
     flap_design: str = "north"
     font: str = FONTS[0]
     variant: str = VARIANTS[0]
+    four_inserts: bool = False
 
     def __post_init__(self):
         for field, options in ((self.design, DESIGNS), (self.flap_design, DESIGNS),
@@ -96,7 +97,7 @@ class Card:
         if type(self.copies) is not int or not 1 <= self.copies <= 100:
             raise ValueError("Invalid card quantity")
         if any(type(flag) is not bool for flag in (self.trifold, self.slots,
-                                                    self.score, self.pair_inserts)):
+                                                    self.score, self.pair_inserts, self.four_inserts)):
             raise ValueError("Invalid construction")
         if not isinstance(self.greeting, str) or len(self.greeting) > 40 or "\0" in self.greeting:
             raise ValueError("Invalid greeting")
@@ -110,12 +111,24 @@ class Card:
         return self.copies
 
     @property
+    def can_cut_four(self):
+        return self.insert_sheet == LETTER and self.size in ("R10", "R20") and not self.trifold
+
+    @property
+    def spares(self):
+        if self.four_inserts and self.can_cut_four:
+            return -self.quantity % 4
+        if self.insert_stock == FOIL and self.pair_inserts and not self.trifold:
+            return self.quantity % 2
+        return 0
+
+    @property
     def spare(self):
-        return self.insert_stock == FOIL and self.pair_inserts and not self.trifold and self.quantity % 2 == 1
+        return self.spares > 0
 
     @property
     def insert_count(self):
-        return self.quantity * (2 if self.trifold else 1) + int(self.spare)
+        return self.quantity * (2 if self.trifold else 1) + self.spares
 
     @property
     def insert_sheet(self):

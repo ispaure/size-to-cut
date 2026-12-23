@@ -38,7 +38,8 @@ def layouts(card, backing):
     if backing:
         needed = card.insert_count
         sheet = card.insert_sheet
-        limit = {ESSENTIALS: 1, FOIL: 2}.get(card.insert_stock, needed)
+        four = card.can_cut_four and (card.four_inserts or not card.pair_inserts)
+        limit = {ESSENTIALS: 1, FOIL: 4 if four else 2}.get(card.insert_stock, needed)
         size = card.insert_size(card.width)
     else:
         needed, size = card.quantity, card.blank
@@ -58,9 +59,9 @@ def layouts(card, backing):
                             for i in range(count)]
 
 
-def sheets(design, preview=False):
+def sheets(design, preview=False, *, inserts_only=False):
     card = design.card
-    for backing in (False, True):
+    for backing in ((True,) if inserts_only else (False, True)):
         for index, (repeats, positions) in enumerate(layouts(card, backing)):
             cut, slots, score = (QPainterPath() for _ in range(3))
             for transform, piece in positions:

@@ -6,7 +6,7 @@ from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPen,
                            QPolygonF, QTransform)
 from PySide6.QtWidgets import QWidget
 
-from .cards import Card, FOIL, STOCK_SIZES
+from .cards import Card, FOIL, LETTER, STOCK_SIZES
 from .sheets import sheets
 from .foil import foil_finish
 from .geometry import insert_path, pattern
@@ -141,7 +141,10 @@ def draw_layout(p, area, design):
         p.setPen(QColor("#943928"))
         p.drawText(area, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, design.card.fit_error)
         return
-    pages = list(sheets(design, preview=True))
+    draw_pages(p, area, list(sheets(design, preview=True)))
+
+
+def draw_pages(p, area, pages):
     sizes = [STOCK_SIZES[page.sheet] for page in pages]
     width, height = map(max, zip(*sizes))
     # Keep all sheets at a common scale, including small square insert stock.
@@ -173,6 +176,44 @@ def draw_layout(p, area, design):
                 p.strokePath(path, QPen(QColor("#354c49"), .75/scale))
         p.strokePath(page.slits, QPen(QColor("#354c49"), .75/scale))
         p.restore()
+
+
+class PairPreview(QWidget):
+    """Both fronts in their final positions on the full, unfolded sheet."""
+    def __init__(self):
+        super().__init__()
+        self.job = None
+        self.backing = False
+        self.setMinimumSize(310, 340)
+        self.setAccessibleName("Letter sheet preview")
+
+    def paintEvent(self, event):
+        if self.job is None:
+            return
+        p = QPainter(self)
+        try:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            area = QRectF(self.rect()).adjusted(8, 8, -8, -8)
+            if self.backing:
+                draw_pages(p, area, self.job.inserts())
+                return
+            width, height = STOCK_SIZES[LETTER]
+            scale = min(area.width()/width, area.height()/height)
+            p.translate((self.width()-width*scale)/2, (self.height()-height*scale)/2)
+            p.scale(scale, scale)
+            p.fillRect(QRectF(1.5, 2, width, height), QColor(0, 0, 0, 18))
+            p.fillRect(QRectF(0, 0, width, height), QColor("white"))
+            for i, card in enumerate(self.job.cards):
+                p.save()
+                p.translate(card.width, i*card.height)
+                cover(p, pattern(card).front, card)
+                p.restore()
+            p.setPen(QPen(QColor("#3485df"), 1.5/scale, Qt.PenStyle.DashLine))
+            p.drawLine(QPointF(width/2, 0), QPointF(width/2, height))
+            p.setPen(QPen(QColor("#c35732"), 1.8/scale))
+            p.drawLine(QPointF(0, height/2), QPointF(width, height/2))
+        finally:
+            p.end()
 
 
 class Preview(QWidget):

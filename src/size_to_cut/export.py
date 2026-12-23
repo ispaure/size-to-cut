@@ -52,8 +52,7 @@ def svg(size, layers, slits=None):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def write_files(folder, design):
-    pages = list(sheets(design))
+def write_files(folder, pages, instructions, html):
     with (folder / "materials.csv").open("w", newline="", encoding="utf-8") as out:
         writer = csv.writer(out)
         writer.writerow(["file", "material", "color", "width_mm", "height_mm", "quantity",
@@ -63,11 +62,11 @@ def write_files(folder, design):
             writer.writerow([page.filename, page.material, page.color, *[round(n, 3) for n in page.size],
                              page.pieces*page.repeats, page.repeats, page.pieces, color_name(page.color),
                              page.stock, page.sheet, REFERENCES.get(page.stock, "")])
-    (folder / "Instructions.txt").write_text(guide(design), encoding="utf-8")
-    (folder / "Start here.html").write_text(illustrated(design, pages), encoding="utf-8")
+    (folder / "Instructions.txt").write_text(instructions, encoding="utf-8")
+    (folder / "Start here.html").write_text(html, encoding="utf-8")
 
 
-def export(card, destination: Path):
+def checked_pattern(card):
     if not card.fits:
         raise ValueError(card.fit_error)
     design = pattern(card)
@@ -79,11 +78,21 @@ def export(card, destination: Path):
         if leaf and not one_piece(leaf, card.height):
             raise ValueError(f"{side} may contain a loose piece. Increase the design size "
                              "or use a larger card and check the cut layout.")
+    return design
+
+
+def export(card, destination: Path):
+    design = checked_pattern(card)
     stem = card.design + ("-complex" if card.variant == "Complex" else "")
+    pages = list(sheets(design))
+    return save_job(destination, stem, pages, guide(design), illustrated(design, pages))
+
+
+def save_job(destination, stem, pages, instructions, html):
     with TemporaryDirectory(dir=destination) as staging:
         folder = Path(staging) / stem
         folder.mkdir()
-        write_files(folder, design)
+        write_files(folder, pages, instructions, html)
         target = destination / stem
         index = 1
         while target.exists():

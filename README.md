@@ -62,16 +62,34 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    front and the white paper covers them on the inside. Write on the blank panel and fold the cover over it.
    The defaults require no pen, scoring tool, printer or adhesive.
 
+### Two R20 cards on one white sheet
+
+1. Click **2 on Letter**. Pick the **Top card** and **Bottom card** from saved presets,
+   your current card or the design list. The app uses each front on a white R20 single
+   fold and leaves your original presets unchanged.
+2. Choose the paper for each insert or select one **Primary Foil** color for both.
+   **Fill Letter sheets** cuts four per color. With one white sheet you get two cards
+   and two matching spares. Set **White sheets** to **2** for four cards and no spares.
+   **Exact quantity** cuts only the inserts needed. Each 6 × 6 Essentials sheet makes one.
+3. Check **White sheet** and **Inserts**, then click **Export sheet**. Follow the
+   illustrated guide. Upload **two-cards.svg** at 8½ × 11 in on a regular 12 × 12 in mat.
+   Match the paper's top left corner to the layout on the mat grid. Keep the exact size.
+4. The existing paper edges form the outside. A single horizontal cut at 5½ in separates
+   the two cards. Fold each at 4¼ in. The hand-fold file includes a 1 mm fold mark at
+   the top and bottom of the sheet. With machine scoring, change the vertical blue line
+   to **Score** and **Attach** it to the card. Test alignment on scrap first.
+
 ### Paper and finished sizes
 
-The app leaves ¼ inch clear on each edge and can rotate the layout. It blocks an oversized
+Except for the full-sheet layout above, the app leaves ¼ inch clear on each edge and
+can rotate the layout. It blocks an oversized
 blank and keeps the selected finished card size when fitting a shorter backing. These are flat sheets for use on a regular mat.
 
 | Recollections paper | Pack reference | Sheet | Layout |
 | --- | --- | --- | --- |
 | White Dove | 9515852562 | 8½ × 11 in | All single folds. Only R10 fits as a tri-fold. |
 | Essentials solid core | 9515812596 | 6 × 6 in | One insert per sheet. R30, R40 and 5 × 7 use a shorter, centered insert. |
-| Primary Foil | 9515852593 | 8½ × 11 in | Two inserts per sheet for all six sizes. An odd order includes a spare by default. |
+| Primary Foil | 9515852593 | 8½ × 11 in | Pairs by default in the single-card editor. **Fill sheet** cuts four R10 or R20 inserts in a 2 × 2 grid. |
 
 The insert is cut to size. On R10, R20 and S40 it fits with the same 5 mm edge margin
 whether you choose Essentials or Primary Foil. On taller cards the 6 × 6 sheet limits

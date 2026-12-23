@@ -17,8 +17,10 @@ def steps(design):
              f"{card.sheet}. Insert — {stock_label(card.insert_stock)}, {card.insert_sheet}. "
              "Match the color by eye. Screen colors are approximate.")
     tools += " No printer needed."
-    if card.spare:
+    if card.spares == 1:
         tools += " One spare insert is included. Save it for another card."
+    elif card.spares:
+        tools += f" Save the {card.spares} spare inserts for other cards."
     yield "Gather your paper", tools
     setup = ("In Design Space, start a new project. Upload the first card SVG as a vector and add it "
              "to the canvas. Check the overall width and height against the file list. Each file "
@@ -93,14 +95,19 @@ def guide(design):
 
 def illustrated(design, pages):
     card = design.card
+    title = f"{card.title} · {card.quantity} card" + ("s" if card.quantity > 1 else "")
+    return illustrated_steps(title, pages, steps(design), card)
+
+
+def illustrated_steps(title, pages, instructions, card=None):
     figures = "".join(f'<figure><img src="{page.filename}" alt="{page.material} layout">'
                       f'<figcaption>{escape(summary(page))}</figcaption></figure>' for page in pages)
     sections = []
-    for number, (heading, body) in enumerate(steps(design), 1):
+    for number, (heading, body) in enumerate(instructions, 1):
         sections.append(f"<h2>{number}. {escape(heading)}</h2><p>{escape(body)}</p>")
         if number == 1:
             sections.append(f"<div>{figures}</div>")
-        if number == 6 and card.slots:
+        if number == 6 and card and card.slots:
             sections.append(f"""<svg width="340" height="115" viewBox="0 0 340 115">
             <path d="M5 105V5H115V105Z" fill="{card.paper}" stroke="#999"/>
             <path d="M25 90V45L45 25H100V90Z" fill="{card.insert}" stroke="#888"/>
@@ -112,7 +119,8 @@ def illustrated(design, pages):
     h2{{font-size:19px;margin-bottom:4px}}p{{margin-top:0}}div{{display:flex;flex-wrap:wrap;gap:14px}}
     figure{{flex:1;min-width:230px;background:#eff1ec;padding:18px;margin:0;break-inside:avoid}}
     img{{width:100%;height:145px;object-fit:contain;filter:drop-shadow(0 1px 2px #bbb)}}
+    img[src="two-cards.svg"]{{display:block;width:auto;height:235px;margin:auto;background:white}}
     figcaption{{font-size:14px;margin-top:12px}}</style>
-    <body><h1>{escape(card.title)} · {card.quantity} card{'s' if card.quantity > 1 else ''}</h1>
+    <body><h1>{escape(title)}</h1>
     <p>Use only the SVG files in Design Space. The illustrations below are previews.</p>
     {''.join(sections)}</body></html>"""
