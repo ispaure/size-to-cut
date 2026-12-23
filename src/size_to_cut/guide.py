@@ -24,7 +24,12 @@ def steps(design):
              "to the canvas. Check the overall width and height against the file list. Each file "
              "already contains the pieces for one sheet. Keep the layout together.")
     yield "Upload one SVG at a time", setup
-    operations = "Keep the outer edge, decorative openings and any corner slots on Basic Cut."
+    operations = "Keep the outer edge and decorative openings on Basic Cut."
+    if card.slots:
+        operations += (" The dark lines mark blade cuts on the card stock. The diagonal slots are "
+                       "part of the same Basic Cut layer. Check for four slots around each design "
+                       "on the card mat. If the slots appear on a separate mat, go back to Canvas "
+                       "and Attach them to the card before cutting.")
     if card.score:
         operations += (" Change the blue fold lines to Score before cutting. Use a compatible scoring tool "
                        "or delete these lines and crease by hand. Never cut through a fold.")
@@ -33,8 +38,9 @@ def steps(design):
                        "that hold the centers of letters in place.")
     if not card.score:
         operations += " This job needs only a blade. Crease the blank by hand."
-    operations += (" Select all layers of this sheet and use Attach if there are multiple layers. "
-                   "Choose Make, check the mat preview, choose the material that matches the paper, "
+    if card.score:
+        operations += " Attach the Score layer to the card if using it."
+    operations += (" Choose Make, check the mat preview, choose the material that matches the paper, "
                    "load the mat and cut. Repeat only as indicated in the file list.")
     if design.fine:
         operations += " Fine openings on this design deserve a test cut on scrap first."
@@ -47,7 +53,7 @@ def steps(design):
                   "are centered to match it. Leave the white card at its full size.")
     yield "Cut the colored rectangles", (
         f"Start a fresh canvas for each insert SVG. Use {color_name(card.insert)} cardstock.{stock} "
-        f"Keep all rectangles on Basic Cut. Attach if needed and cut. Each card uses {sizes}. "
+        f"Keep all rectangles on Basic Cut. Each card uses {sizes}. "
         "Keep the solid rectangles. The loose shapes from the front window are waste.")
     marks = " and ".join(f"{x:.2f} mm ({x/INCH:.3f} in)" for x in card.folds)
     yield "Crease the blank", (

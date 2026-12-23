@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 from tests import support
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QPainterPathStroker, QTransform
+from PySide6.QtGui import QImage, QPainter, QPainterPathStroker, QTransform
 from PySide6.QtSvg import QSvgRenderer
 from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, FOIL, INSET, LEVELS, SIZES, TEMPLATES, load_presets, write_presets
@@ -90,7 +90,8 @@ class CardTests(unittest.TestCase):
             self.assertEqual(rows[1]["pieces_per_sheet"], "2")
             paths = {child.get("id"): child.get("d") for child in root}
             self.assertEqual(paths["Fold-Score"].count("M"), 2)
-            self.assertEqual(paths["Slots-Basic-Cut"].count("M"), 8)
+            self.assertEqual(set(paths), {"Card-Basic-Cut", "Fold-Score"})
+            self.assertEqual(paths["Card-Basic-Cut"].rsplit("Z", 1)[1].split()[::2], ["M", "L"]*8)
             self.assertNotIn("Z", paths["Fold-Score"])
             self.assertNotIn("Greeting-Pen", paths)
             self.assertEqual(paths["Card-Basic-Cut"].count("Z"), pattern(card).openings+1)
@@ -106,6 +107,53 @@ class CardTests(unittest.TestCase):
             root = ET.parse(folder / "cut-only.svg").getroot()
             self.assertEqual([path.get("id") for path in root], ["Card-Basic-Cut"])
             self.assertEqual(root[0].get("d").count("Z"), 2)
+            self.assertTrue(root[0].get("d").endswith("Z"))
+
+    def test_rendered_cut_file_has_four_visible_slits_on_the_front(self):
+        # Letter stock rotates the R20 blank. The design is on its lower half.
+        card = Card(size="R20", design="fir")
+        with tempfile.TemporaryDirectory() as tmp:
+            file = export(card, Path(tmp)) / "cut-only.svg"
+            renderer = QSvgRenderer(str(file))
+            image = QImage(round(10*card.height), round(20*card.width), QImage.Format.Format_RGB32)
+            image.fill(0xffffffff)
+            painter = QPainter(image)
+            try:
+                renderer.render(painter, QRectF(0, 0, image.width(), image.height()))
+            finally:
+                painter.end()
+
+        def ink(x, y):
+            return min(image.pixelColor(round(10*x)+dx, round(10*y)+dy).red()
+                       for dx in (-1, 0, 1) for dy in (-1, 0, 1)) < 160
+
+        for x in (8, card.height-8):
+            for y in (8, card.width-8):
+                self.assertTrue(ink(x, card.width+y))
+                self.assertFalse(ink(x, y))
+                self.assertFalse(ink(x, card.width+y+2))
+
+    def test_one_cut_layer_per_card_sheet_in_batch(self):
+        card = Card(design="fir", size="R10", copies=5, sheet="12 × 12 in")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = export(card, Path(tmp))
+            for name, pieces in (("cut-only.svg", 2), ("cut-only-2.svg", 1)):
+                file = folder / name
+                self.assertTrue(QSvgRenderer(str(file)).isValid())
+                root = ET.parse(file).getroot()
+                self.assertEqual(len(root), 1)
+                self.assertEqual(root[0].get("id"), "Card-Basic-Cut")
+                self.assertEqual(root[0].get("fill"), "none")
+                self.assertEqual(root[0].get("stroke"), "#333333")
+                data = root[0].get("d")
+                self.assertEqual(data.count("Z"), pieces*2)
+                lines = data.rsplit("Z", 1)[1].split()
+                self.assertEqual(lines[::2], ["M", "L"]*4*pieces)
+                self.assertEqual(len(set(lines[1::2])), 8*pieces)
+            insert = ET.parse(folder / "insert.svg").getroot()
+            self.assertEqual(len(insert), 1)
+            self.assertEqual(insert[0].get("d").count("M"), 1)
+            self.assertTrue(insert[0].get("d").endswith("Z"))
 
     def test_preset_roundtrip_and_validation(self):
         with tempfile.TemporaryDirectory() as tmp:

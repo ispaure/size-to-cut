@@ -171,6 +171,7 @@ def draw_layout(p, area, design):
                 if filled:
                     p.fillPath(path, QColor(color))
                 p.strokePath(path, QPen(QColor("#354c49"), .75/scale))
+        p.strokePath(page.slits, QPen(QColor("#354c49"), .75/scale))
         p.restore()
 
 

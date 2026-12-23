@@ -47,9 +47,12 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    instructions. **Instructions.txt** has the same steps. **materials.csv** lists the
    paper references, layout dimensions, piece counts and sheets to cut.
 5. Upload **cut-only.svg** to Cricut Design Space. Check its overall dimensions, including
-   any rotation, against the guide. Leave the perimeter, windows and slots on **Basic Cut**.
-   [Attach the card layers](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space)
-   before Make. Cut the white sheet on a regular mat. Try fine details on scrap first.
+   any rotation, against the guide. The perimeter, windows and slots share one **Basic Cut**
+   path. Dark lines mark blade cuts on your white sheet. Choose **Make** and check for
+   four diagonal slots around each decorated panel on the card mat. If an older file
+   shows the slots on a separate mat, re-export it or
+   [attach the card layers](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space)
+   on Canvas. Try fine details on scrap first.
 6. On a fresh canvas, upload **insert.svg** and cut the colored rectangles on the specified
    paper. Keep the larger intact white blank and the solid rectangles. Discard the shapes
    that came out of the white front. Follow the guide for extra files in larger batches.
@@ -102,7 +105,8 @@ and one slightly narrower for the short panel. Fold the short panel inward first
   accidental cuts. Enter the wording again to stencil it. The original settings are
   retained locally under `previous_cards` on the first save after migration.
 - Selecting the scoring tool replaces **cut-only.svg** with **card.svg**. Change the
-  blue folds to **Score** or remove those lines and crease by hand. Never cut a fold.
+  blue folds to **Score** and **Attach** them to the card, or remove those lines and
+  crease by hand. Never cut a fold.
 
 ## Updates
 

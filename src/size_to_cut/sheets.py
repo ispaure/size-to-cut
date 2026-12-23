@@ -19,6 +19,7 @@ class Sheet:
     layers: list
     pieces: int
     repeats: int
+    slits: QPainterPath
 
 
 def grid(size, sheet, needed):
@@ -78,11 +79,12 @@ def sheets(design, preview=False):
             else:
                 stem = "cut-only" if not card.score else "card"
                 material, color = "Card", card.paper
-                layers = [("Card-Basic-Cut", cut, color, True), ("Slots-Basic-Cut", slots, "#333333", False),
-                          ("Fold-Score", score, "#0074ff", False)]
+                layers = [("Card-Basic-Cut", cut, color, True)]
+                if not score.isEmpty():
+                    layers.append(("Fold-Score", score, "#0074ff", False))
             filename = stem + (f"-{index+1}" if index else "") + ".svg"
             bounds = cut.boundingRect()
             stock = card.insert_stock if backing else card.front_stock
             sheet = card.insert_sheet if backing else card.sheet
             yield Sheet(filename, material, stock, sheet, color, (bounds.right(), bounds.bottom()),
-                        layers, len(positions), repeats)
+                        layers, len(positions), repeats, slots)

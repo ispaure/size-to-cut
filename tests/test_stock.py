@@ -35,7 +35,7 @@ class StockTests(unittest.TestCase):
         self.assertEqual({p.name for p in folder.iterdir()}, {
             "cut-only.svg", "insert.svg", "materials.csv", "Instructions.txt", "Start here.html"})
         self.assertEqual([p.get("id") for p in ET.parse(folder/"cut-only.svg").getroot()],
-                         ["Card-Basic-Cut", "Slots-Basic-Cut"])
+                         ["Card-Basic-Cut"])
         for file in folder.iterdir():
             content = file.read_text("utf-8")
             self.assertNotIn("Private note", content)
@@ -46,7 +46,8 @@ class StockTests(unittest.TestCase):
         self.assertEqual([r["quantity"] for r in rows], ["1", "1"])
         for file in ("Start here.html", "Instructions.txt"):
             content = (folder/file).read_text("utf-8")
-            for phrase in ("cut-only.svg", "insert.svg", "No printer needed", "Attach", "Write by hand"):
+            for phrase in ("cut-only.svg", "insert.svg", "No printer needed", "same Basic Cut layer",
+                           "four slots", "Attach", "Write by hand"):
                 self.assertIn(phrase, content)
 
     def test_foil_spare_and_partial_sheet(self):
@@ -171,7 +172,8 @@ class StockTests(unittest.TestCase):
                 self.assertIn(f"{card.height:.3f}mm", (art.get("width"), art.get("height")))
                 # A single blank may rotate on Letter. Undo that transform and
                 # measure the slit endpoints relative to each insert corner.
-                data = art.find("*[@id='Slots-Basic-Cut']").get("d").split()
+                self.assertEqual(len(art), 1)
+                data = art.find("*[@id='Card-Basic-Cut']").get("d").rsplit("Z", 1)[1].split()
                 self.assertEqual(data[::2], ["M", "L"]*4)
                 for index, pair in enumerate(data[1::2]):
                     x, y = map(float, pair.split(","))

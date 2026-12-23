@@ -31,16 +31,24 @@ def path_data(path, closed):
     return " ".join(parts)
 
 
-def svg(size, layers):
+def svg(size, layers, slits=None):
     w, h = size
     root = ET.Element("svg", xmlns="http://www.w3.org/2000/svg",
                       width=f"{w:.3f}mm", height=f"{h:.3f}mm", viewBox=f"0 0 {w:.3f} {h:.3f}")
     for label, path, color, filled in layers:
         if path.isEmpty():
             continue
-        style = {"fill": color, "fill-rule": "evenodd"} if filled else {
-            "fill": "none", "stroke": color, "stroke-width": "0.15"}
-        ET.SubElement(root, "path", id=label, d=path_data(path, filled), **style)
+        data = path_data(path, filled)
+        if label == "Card-Basic-Cut" and slits is not None and not slits.isEmpty():
+            # A second path can become a separate mat. Use one centerline path
+            # so the open slits stay visible and do not get a return cut (Z).
+            data += " " + path_data(slits, False)
+            style = {"fill": "none", "stroke": "#333333", "stroke-width": "0.15"}
+        elif filled:
+            style = {"fill": color, "fill-rule": "evenodd"}
+        else:
+            style = {"fill": "none", "stroke": color, "stroke-width": "0.15"}
+        ET.SubElement(root, "path", id=label, d=data, **style)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -51,7 +59,7 @@ def write_files(folder, design):
         writer.writerow(["file", "material", "color", "width_mm", "height_mm", "quantity",
                          "sheets", "pieces_per_sheet", "color_name", "stock_name", "sheet", "pack_reference"])
         for page in pages:
-            (folder / page.filename).write_bytes(svg(page.size, page.layers))
+            (folder / page.filename).write_bytes(svg(page.size, page.layers, page.slits))
             writer.writerow([page.filename, page.material, page.color, *[round(n, 3) for n in page.size],
                              page.pieces*page.repeats, page.repeats, page.pieces, color_name(page.color),
                              page.stock, page.sheet, REFERENCES.get(page.stock, "")])

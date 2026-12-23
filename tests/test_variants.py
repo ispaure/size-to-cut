@@ -85,7 +85,9 @@ class VariantTests(unittest.TestCase):
             svg = folder / "cut-only.svg"
             self.assertTrue(QSvgRenderer(str(svg)).isValid())
             layer = ET.parse(svg).find(".//*[@id='Card-Basic-Cut']")
-            self.assertEqual(layer.attrib["d"].count("M"), 1 + design.openings)
+            self.assertEqual(len(ET.parse(svg).getroot()), 1)
+            self.assertEqual(layer.attrib["d"].count("Z"), 1 + design.openings)
+            self.assertEqual(layer.attrib["d"].count("M"), 1 + design.openings + 8)
             for name in ("Start here.html", "Instructions.txt"):
                 self.assertIn(card.title, (folder / name).read_text("utf-8"))
 
