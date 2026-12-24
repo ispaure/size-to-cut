@@ -98,7 +98,7 @@ class Panel:
     error: str = ""
 
 
-def panel(card, flap=False):
+def panel(card, flap=False, *, thumbnail=False):
     w, h = card.flap if flap else card.width, card.window_height
     greeting = "" if flap else card.greeting.strip()
     margin = 14 if card.border != "No border" else 0
@@ -123,7 +123,9 @@ def panel(card, flap=False):
         art.addPath(hole)
     art.addPath(letters)
     count = len(contours(key, card.variant)) + len(holes) + len(letters.toSubpathPolygons())
-    fine = fine_detail(key, side, card.variant) or (greeting and letters.boundingRect().height() < 8)
+    # The gallery needs the outlines, but never displays the paper bridge advisory.
+    fine = not thumbnail and (fine_detail(key, side, card.variant)
+                              or (greeting and letters.boundingRect().height() < 8))
     slits = slots(w, h) if card.slots else QPainterPath()
     # Move the entire assembly together so a shorter insert backs every cut.
     if card.window_top:

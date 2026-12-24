@@ -12,7 +12,7 @@ from pathlib import Path
 from tests import support
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from size_to_cut import APP_NAME
+from size_to_cut import APP_NAME, gallery
 from size_to_cut.app import create_application
 from size_to_cut.window import MainWindow
 
@@ -71,6 +71,65 @@ class MainWindowTests(unittest.TestCase):
             self.app.processEvents()
             self.assertEqual(restored.splitter.sizes()[0], 284)
             restored.close()
+
+    def test_gallery_reuses_artwork_across_scrolling_selection_and_filters(self):
+        self.window.show()
+        self.app.processEvents()
+        view = self.window.gallery
+        delegate = view.itemDelegate()
+        delegate.prefetch.stop()
+        before = view.viewport().grab().toImage()
+        first = delegate.fronts[1, "Simple"][0].cacheKey()
+        bar = view.verticalScrollBar()
+        self.assertGreater(bar.maximum(), 0)
+        bar.setValue(bar.maximum())
+        self.app.processEvents()
+        bar.setValue(0)
+        self.app.processEvents()
+        delegate.prefetch.stop()
+        with patch.object(gallery, "thumbnail", wraps=gallery.thumbnail) as render:
+            self.assertEqual(view.viewport().grab().toImage(), before)
+            view.setCurrentRow(2)
+            self.assertNotEqual(view.viewport().grab().toImage(), before)
+            self.window.search.setText(gallery.ENTRIES[1]["title"])
+            view.viewport().grab()
+            render.assert_not_called()
+        self.assertEqual(delegate.fronts[1, "Simple"][0].cacheKey(), first)
+
+    def test_gallery_cache_tracks_design_variant_and_screen_scale(self):
+        delegate = self.window.gallery.itemDelegate()
+        with patch.object(gallery, "thumbnail", wraps=gallery.thumbnail) as render:
+            simple, label = delegate.front(1, "Simple", 1.)
+            self.assertEqual(label, gallery.ENTRIES[1]["level"])
+            complex_image, count = delegate.front(1, "Complex", 1.)
+            self.assertNotEqual(complex_image.toImage(), simple.toImage())
+            self.assertTrue(count.endswith(" openings"))
+            self.assertEqual(delegate.front(1, "Simple", 1.)[0].cacheKey(), simple.cacheKey())
+            self.assertEqual(render.call_count, 2)
+            retina, detail = delegate.front(1, "Complex", 2.)
+            self.assertEqual(detail, count)
+            self.assertEqual(retina.devicePixelRatioF(), 2.)
+            self.assertEqual(retina.size(), complex_image.size() * 2)
+            self.assertEqual(len(delegate.fronts), 1)
+            self.assertEqual(render.call_count, 3)
+
+    def test_gallery_prepares_one_visible_design_per_tick(self):
+        self.window.show()
+        self.app.processEvents()
+        view = self.window.gallery
+        delegate = view.itemDelegate()
+        view.setRowHidden(view.count() - 2, True)
+        delegate.next_row = view.count() - 2
+        with patch.object(gallery, "thumbnail", wraps=gallery.thumbnail) as render:
+            delegate.prepare_next()
+            render.assert_called_once()
+            self.assertIn((view.count() - 1, view.variant), delegate.fronts)
+            delegate.prepare_next()
+            self.assertFalse(delegate.prefetch.isActive())
+            self.window.hide()
+            delegate.next_row = view.count() - 4
+            delegate.prepare_next()
+            render.assert_called_once()
 
     def test_card_editor(self):
         self.assertGreaterEqual(self.window.gallery.count(), 20)

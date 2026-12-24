@@ -97,7 +97,7 @@ documented bootstrap that finds those helpers: the running Manager's inside a ru
 
 | Test module | Checks |
 | --- | --- |
-| `test_app.py` | The main window offscreen; `src/launch.py --smoke` exits 0; bytecode goes to the per-user folder. |
+| `test_app.py` | Offscreen editor, gallery scrolling, thumbnail reuse and screen scaling, launcher smoke and per-user bytecode. |
 | `test_preview.py` | Projected inside and outside corners for tucked and taped inserts. |
 | `test_stock.py` | Sheet fit, insert counts, favorites, legacy presets and batch exports. |
 | `test_letter.py` | Inline card tabs, sheet preset round-trips and SVG comparisons, exact Letter bounds, fold marks, scoring, four inserts and mixed papers. |

@@ -795,8 +795,10 @@ class MainWindow(QMainWindow):
             fill = color or (current if active else "#ffffff")
             ink = "#ffffff" if QColor(fill).lightness() < 150 else "#153d32"
             pick.setText(("✓" if active else "") if color else "+")
-            pick.setStyleSheet(f"QPushButton {{padding:0; min-height:0; border-radius:9px;"
-                               f"background:{fill}; border:{stroke}; color:{ink};}}")
+            style = (f"QPushButton {{padding:0; min-height:0; border-radius:9px;"
+                     f"background:{fill}; border:{stroke}; color:{ink};}}")
+            if pick.styleSheet() != style:
+                pick.setStyleSheet(style)
         w, h = card.blank
         hint = f"Flat  {w:.1f} × {h:.1f} mm"
         if not card.fits:
