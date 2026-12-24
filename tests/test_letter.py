@@ -11,6 +11,7 @@ from tests import support
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtWidgets import QMenu
 from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
 from size_to_cut.export import export, path_data
@@ -191,16 +192,21 @@ class LetterTests(unittest.TestCase):
         editor = self.editor()
         top = editor.job.cards[0]
         editor.halves.button(1).click()
+
+        class SelectPreset(QMenu):
+            def exec(self, position):
+                return next(action for action in self.actions() if action.data() == "Joy")
+
         with patch.object(editor, "read_presets", return_value={"Joy": self.second}), \
-                patch("size_to_cut.window.QMenu.exec", autospec=True) as menu:
-            menu.return_value.data.return_value = "Joy"
+                patch("size_to_cut.window.QMenu", SelectPreset):
             editor.presets.click()
         self.assertEqual(editor.card.design, self.second.design)
         self.assertEqual(editor.halves.button(1).preset, "Joy")
         editor.greeting.setText("PEACE")
         with patch.object(editor, "read_presets", return_value={}), \
-                patch("size_to_cut.window.QInputDialog.getText", return_value=("For Sam", True)), \
+                patch("size_to_cut.window.QInputDialog") as dialog, \
                 patch("size_to_cut.window.write_presets") as save:
+            dialog.getText.return_value = ("For Sam", True)
             editor.save_button.click()
         save.assert_called_once_with({"For Sam": editor.job.cards[1]})
         editor.swap.click()
