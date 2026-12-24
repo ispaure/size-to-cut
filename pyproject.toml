@@ -1,6 +1,6 @@
 [project]
 name = "size-to-cut"
-version = "0.7.0"
+version = "0.8.0"
 description = "GUI to craft Cricut templates for various projects."
 requires-python = "==3.12.2"
 dependencies = [

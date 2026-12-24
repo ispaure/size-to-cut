@@ -62,7 +62,7 @@ finds the submodule, creates the per-user folder and points commonUtils' own sto
 | `size_to_cut/cards.py` | Card dimensions, storage and catalogue loading. |
 | `size_to_cut/motifs.py`, `geometry.py` | Template primitives and physical cut and score paths. |
 | `size_to_cut/stock.py`, `sheets.py` | Preview colors, favorites and shared sheet packing. |
-| `size_to_cut/letter.py` | Two R20 fronts, one center cut, shared insert batches and assembly steps. |
+| `size_to_cut/letter.py` | Two R20 fronts, sheet presets, one center cut, shared insert batches and assembly steps. |
 | `size_to_cut/stencil.py`, `sampler.py` | Built-in vector capitals, paper bridges and the test coupon. |
 | `size_to_cut/details.py` | Per-design complex variants, bridges, ornaments and stitch patterns. |
 | `size_to_cut/paper.py` | Check the paper left after cutting each panel. |
@@ -100,7 +100,7 @@ documented bootstrap that finds those helpers: the running Manager's inside a ru
 | `test_app.py` | The main window offscreen; `src/launch.py --smoke` exits 0; bytecode goes to the per-user folder. |
 | `test_preview.py` | Projected inside and outside corners for tucked and taped inserts. |
 | `test_stock.py` | Sheet fit, insert counts, favorites, legacy presets and batch exports. |
-| `test_letter.py` | Inline card tabs, preset isolation, exact Letter bounds, fold marks, scoring, four inserts and mixed papers. |
+| `test_letter.py` | Inline card tabs, sheet preset round-trips and SVG comparisons, exact Letter bounds, fold marks, scoring, four inserts and mixed papers. |
 | `test_stencil.py` | Letter centers, clearance, Basic Cut paths and the scrap test. |
 | `test_variants.py` | Variant coverage, cut separation, connected paper, backing coverage, presets and SVGs. |
 | `test_paper.py` | Disconnected paper, slits and optional borders on the smallest designs. |

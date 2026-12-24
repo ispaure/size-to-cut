@@ -1,5 +1,7 @@
 """Shop-floor checks for the full Letter sheet, half-sheet fronts and stock totals."""
 import csv
+import json
+import os
 from dataclasses import replace
 from pathlib import Path
 import tempfile
@@ -16,7 +18,7 @@ from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
 from size_to_cut.export import export, path_data
 from size_to_cut.geometry import pattern
-from size_to_cut.letter import LetterPair, export_pair
+from size_to_cut.letter import LetterPair, export_pair, load_sheet_presets
 from size_to_cut.stock import PACKS
 from size_to_cut.window import MainWindow
 
@@ -197,7 +199,7 @@ class LetterTests(unittest.TestCase):
             def exec(self, position):
                 return next(action for action in self.actions() if action.data() == "Joy")
 
-        with patch.object(editor, "read_presets", return_value={"Joy": self.second}), \
+        with patch("size_to_cut.window.load_presets", return_value={"Joy": self.second}), \
                 patch("size_to_cut.window.QMenu", SelectPreset):
             editor.presets.click()
         self.assertEqual(editor.card.design, self.second.design)
@@ -207,12 +209,129 @@ class LetterTests(unittest.TestCase):
                 patch("size_to_cut.window.QInputDialog") as dialog, \
                 patch("size_to_cut.window.write_presets") as save:
             dialog.getText.return_value = ("For Sam", True)
-            editor.save_button.click()
+            editor.save_card.click()
         save.assert_called_once_with({"For Sam": editor.job.cards[1]})
         editor.swap.click()
         self.assertEqual(editor.halves.button(0).preset, "For Sam")
         self.assertEqual(editor.job.cards[1], top)
         self.assertEqual(editor.halves.button(1).preset, "")
+
+    def test_sheet_preset_reopens_both_cards_and_controls_from_single_mode(self):
+        with patch.dict(os.environ, SIZETOCUT_USER_FOLDER=str(self.folder)):
+            name = "Noël & Friends"
+            editor = self.editor()
+            editor.load(self.first, "Tree")
+            editor.light.setValue(27)
+            editor.grain.setValue(31)
+            editor.halves.button(1).click()
+            editor.load(replace(self.second, variant="Simple", slots=False, scale=78,
+                                insert=PACKS[FOIL]["Blue"]), "Globe")
+            editor.sets.setValue(3)
+            editor.sheet_fold.setCurrentIndex(1)
+            editor.fill.setCurrentIndex(1)
+            editor.reverse.setCurrentIndex(1)
+            editor.light.setValue(86)
+            editor.show_preview.click()
+            editor.opening.setValue(65)
+            editor.keep_colors.setChecked(False)
+            expected = editor.sheet_snapshot()
+            with patch("size_to_cut.window.QInputDialog") as dialog:
+                dialog.getText.return_value = (name, True)
+                editor.save_button.click()
+            self.assertEqual(load_sheet_presets(), {name: expected})
+            before = export_pair(editor.job, self.folder)
+            editor.close()
+
+            # A card with the same name and a changed source preset must not affect the pair.
+            write_presets({name: self.first, "Tree": self.second})
+            reopened = MainWindow()
+            self.addCleanup(reopened.close)
+            reopened.show()
+            single = reopened.card
+            reopened.search.setText("angel")
+
+            class ChooseSheet(QMenu):
+                def exec(self, position):
+                    return next(a for a in self.actions() if a.text() == "Noël && Friends"
+                                and a.data() is None)
+
+            with patch("size_to_cut.window.QMenu", ChooseSheet):
+                reopened.presets.click()
+            self.assertTrue(reopened.pair_button.isChecked())
+            self.assertEqual(reopened.sheet_snapshot(), expected)
+            self.assertEqual(reopened.sheet_name, name)
+            self.assertEqual(reopened.sheet_fold.currentIndex(), 1)
+            self.assertEqual(reopened.sets.value(), 3)
+            self.assertEqual(reopened.fill.currentIndex(), 1)
+            self.assertEqual(reopened.card, expected.job.bottom)
+            self.assertEqual(reopened.export_button.text(), "Export 6 cards")
+            self.assertEqual([p.pieces for p in reopened.job.inserts()], [3, 3])
+            self.assertTrue(reopened.preview.white_reverse)
+            self.assertEqual(reopened.preview.opening, 65)
+            self.assertFalse(reopened.keep_colors.isChecked())
+            after = export_pair(reopened.job, self.folder)
+            for svg in ("two-cards.svg", "insert-1.svg", "insert-2.svg"):
+                self.assertEqual((before / svg).read_bytes(), (after / svg).read_bytes())
+            reopened.halves.button(0).click()
+            self.assertEqual(reopened.card, expected.job.top)
+            self.assertEqual(reopened.grain.value(), 31)
+            reopened.single_button.click()
+            self.assertEqual(reopened.card, single)
+            self.assertEqual(load_presets()[name], self.first)
+
+    def test_sheet_replace_cancel_and_restore_over_edited_pair(self):
+        with patch.dict(os.environ, SIZETOCUT_USER_FOLDER=str(self.folder)), \
+                patch("size_to_cut.window.QInputDialog") as dialog:
+            editor = self.editor()
+            editor.view_buttons.button(2).click()
+            dialog.getText.return_value = ("Red", True)
+            editor.save_button.click()
+            original = editor.sheet_snapshot()
+            editor.sets.setValue(5)
+            editor.sheet_fold.setCurrentIndex(1)
+            editor.fill.setCurrentIndex(1)
+            editor.halves.button(1).click()
+            editor.load(self.second)
+            with patch("size_to_cut.window.QMessageBox") as box:
+                box.question.return_value = box.StandardButton.No
+                editor.save_button.click()
+                box.question.assert_called_once()
+            self.assertEqual(load_sheet_presets()["Red"], original)
+            editor.load_sheet(original, "Red")
+            self.assertEqual(editor.sheet_snapshot(), original)
+            self.assertEqual(editor.fill.currentIndex(), 0)
+            self.assertTrue(editor.sheet_preview.backing)
+            self.assertEqual([p.pieces for p in editor.job.inserts()], [4])
+            editor.sets.setValue(2)
+            with patch("size_to_cut.window.QMessageBox") as box:
+                box.question.return_value = box.StandardButton.Yes
+                editor.save_button.click()
+            self.assertEqual(load_sheet_presets()["Red"].job.sets, 2)
+
+    def test_invalid_sheet_file_does_not_overwrite_either_library(self):
+        with patch.dict(os.environ, SIZETOCUT_USER_FOLDER=str(self.folder)), \
+                patch("size_to_cut.window.QInputDialog") as dialog:
+            editor = self.editor()
+            write_presets({"Tree": self.first})
+            dialog.getText.return_value = ("Winter", True)
+            editor.save_button.click()
+            file = self.folder / "sheet-presets.json"
+            data = json.loads(file.read_text("utf-8"))
+            entry = data["sheets"]["Winter"]
+            for fields, key, bad in ((entry, "half", 3), (entry, "lighting", []),
+                                     (entry["job"], "score", "no"), (entry["job"], "sets", 0),
+                                     (entry["job"], "bottom", None), (entry["job"], "top", {})):
+                with self.subTest(key=key):
+                    good = fields[key]
+                    fields[key] = bad
+                    text = json.dumps(data)
+                    file.write_text(text, "utf-8")
+                    with patch("size_to_cut.window.QMessageBox") as box:
+                        editor.save_button.click()
+                        box.warning.assert_called_once()
+                    self.assertEqual(file.read_text("utf-8"), text)
+                    fields[key] = good
+            self.assertEqual(load_presets(), {"Tree": self.first})
 
     def test_narrow_window_keeps_tabs_and_sheet_controls_readable(self):
         editor = self.editor()

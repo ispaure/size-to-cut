@@ -225,6 +225,11 @@ def write_presets(cards, path: Path | None = None):
             data["previous_cards"] = old["cards"]
         elif "previous_cards" in old:
             data["previous_cards"] = old["previous_cards"]
+    write_preset_file(file, data)
+
+
+def write_preset_file(file: Path, data):
+    """Replace a preset library only after the entire file has been written."""
     payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     file.parent.mkdir(parents=True, exist_ok=True)
     output = QSaveFile(str(file))

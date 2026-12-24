@@ -74,22 +74,26 @@ Save each version with your own greeting and paper choices to combine them in **
 
 1. Select **2 on Letter** in the main editor. Both halves start with your current design.
    Click **Top** or **Bottom**, or click a half in **Sheet**. Pick a gallery design or
-   **Load preset**. Only the selected card changes. Each front can have its own version,
+   load an individual card preset. Each front can have its own version,
    size of artwork, border, greeting, font, backing, insert paper and color.
 2. Use **3D card** to open the selected card. The swap button exchanges the halves.
-   **Save preset** saves the selected card. Switching to **Single card** and back keeps
-   your drafts until you close the app. Both cards use a white R20 single fold and
-   share the sheet count and crease method.
+   **Save card** beside **Reset** saves just the selected card. Both cards use a white
+   R20 single fold and share the sheet count and crease method.
 3. Choose **Primary Foil** and click **Use for both** to match the inserts.
    Under **Shared sheet**, **Insert packing** defaults to **4 per Letter sheet**.
    One white sheet makes two cards, leaving two spare inserts of the same color.
    Two different foil colors need a sheet each and make eight inserts. Choose
    **Exact quantity** to skip spares. Each 6 × 6 Essentials sheet makes one insert.
-4. Check **Sheet** and **Inserts**, then click **Export 2 cards** for one white sheet.
+4. Click **Save sheet** (⌘S on Mac, Ctrl+S elsewhere) and name the pair. From either
+   mode, open **Presets** or **Load preset** and choose the name under **2 on Letter**.
+   This restores both designs in order, the sheet count, crease and packing choices,
+   the active tab and preview. Sheet presets live in `sheet-presets.json` in your
+   per-user folder. Editing saved cards separately leaves the pair unchanged.
+5. Check **Sheet** and **Inserts**, then click **Export 2 cards** for one white sheet.
    Follow the illustrated guide. Upload **two-cards.svg** at 8½ × 11 in on a regular
    12 × 12 in mat. Match the paper's top left corner to the layout on the mat grid.
    Keep the exact size.
-5. The existing paper edges form the outside. A single horizontal cut at 5½ in separates
+6. The existing paper edges form the outside. A single horizontal cut at 5½ in separates
    the two cards. Fold each at 4¼ in. The hand-fold file includes a 1 mm fold mark at
    the top and bottom of the sheet. With machine scoring, change the vertical blue line
    to **Score** and **Attach** it to the card. Test alignment on scrap first.

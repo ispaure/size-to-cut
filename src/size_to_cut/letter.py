@@ -1,9 +1,11 @@
 """Two full-size R20 blanks share one crosscut and use the four factory edges."""
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+import json
 
 from PySide6.QtGui import QPainterPath
 
-from .cards import Card, LETTER, STOCK_SIZES
+from .cards import Card, LETTER, STOCK_SIZES, write_preset_file
+from .environment import user_folder
 from .export import checked_pattern, save_job
 from .geometry import pattern
 from .guide import illustrated_steps, summary
@@ -25,6 +27,8 @@ class LetterPair:
     def __post_init__(self):
         if type(self.sets) is not int or not 1 <= self.sets <= 50:
             raise ValueError("Choose between 1 and 50 sheets.")
+        if type(self.fill) is not bool or type(self.score) is not bool:
+            raise ValueError("Invalid insert packing or fold setting.")
 
     def with_card(self, half, card):
         return replace(self, top=card) if half == 0 else replace(self, bottom=card)
@@ -74,6 +78,61 @@ class LetterPair:
             for page in sheets(pattern(batch), inserts_only=True):
                 pages.append(replace(page, filename=f"insert-{len(pages)+1}.svg"))
         return pages
+
+
+@dataclass(frozen=True)
+class SheetPreset:
+    """Keep snapshots of both fronts, independent of the individual card library."""
+    job: LetterPair
+    names: tuple[str, str]
+    lighting: tuple[tuple[int, int, int], tuple[int, int, int]]
+    half: int
+    view: int
+    opening: int
+    keep_colors: bool
+
+    def __post_init__(self):
+        if type(self.keep_colors) is not bool:
+            raise ValueError("Invalid palette preference.")
+        if len(self.names) != 2 or not all(isinstance(n, str) for n in self.names):
+            raise ValueError("Invalid sheet card names.")
+        if len(self.lighting) != 2 or any(len(values) != 3 for values in self.lighting):
+            raise ValueError("Invalid foil settings.")
+        for values, limits in ((self.lighting[0], (100, 100, 1)), (self.lighting[1], (100, 100, 1)),
+                               ((self.half, self.view, self.opening), (1, 2, 100))):
+            if any(type(n) is not int or not 0 <= n <= limit for n, limit in zip(values, limits)):
+                raise ValueError("Invalid sheet preview settings.")
+
+    @classmethod
+    def from_dict(cls, fields):
+        try:
+            job = fields["job"]
+            if any("design" not in job[side] for side in ("top", "bottom")):
+                raise ValueError("Missing card design.")
+            pair = LetterPair(Card(**job["top"]), Card(**job["bottom"]),
+                              job["sets"], job["fill"], job["score"])
+            if not isinstance(fields["names"], list):
+                raise ValueError("Invalid sheet card names.")
+            return cls(pair, tuple(fields["names"]), tuple(map(tuple, fields["lighting"])),
+                       fields["half"], fields["view"], fields["opening"], fields["keep_colors"])
+        except (KeyError, TypeError) as error:
+            raise ValueError("Incomplete sheet preset.") from error
+
+
+def load_sheet_presets():
+    file = user_folder() / "sheet-presets.json"
+    if not file.exists():
+        return {}
+    data = json.loads(file.read_text("utf-8"))
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("sheets"), dict):
+        raise ValueError("Unsupported sheet preset file.")
+    return {name: SheetPreset.from_dict(fields) for name, fields in data["sheets"].items()}
+
+
+def write_sheet_presets(presets):
+    # Separate files also keep sheets safe when an older app saves a card.
+    write_preset_file(user_folder() / "sheet-presets.json",
+                      {"version": 1, "sheets": {name: asdict(preset) for name, preset in presets.items()}})
 
 
 def instructions(job, inserts):

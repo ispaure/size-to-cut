@@ -23,7 +23,8 @@ from .export import export
 from .gallery import ENTRIES, Gallery, sample
 from .sampler import NOTES, SAMPLE, coupon, export_sample
 from .preview import PairPreview, Preview, cover
-from .letter import HALVES, TITLE, LetterPair, export_pair, instructions
+from .letter import (HALVES, TITLE, LetterPair, SheetPreset, export_pair, instructions,
+                     load_sheet_presets, write_sheet_presets)
 from .style import STYLE, icon
 from .stock import CRICUT, PACKS, Papers, color_name, stock_label
 from .sheets import layouts, sheets
@@ -160,6 +161,7 @@ class MainWindow(QMainWindow):
         self.card = sample(TEMPLATES[0])
         self.paired = False
         self.job = None
+        self.sheet_name = ""
         self.half = 0
         self.single = self.card
         self.preset_names = ["", "", ""]
@@ -211,7 +213,7 @@ class MainWindow(QMainWindow):
         row.addStretch()
         self.presets = button("Presets", self.open_presets, "library")
         row.addWidget(self.presets)
-        self.save_button = button("Save preset", self.save, "save")
+        self.save_button = button("Save preset", lambda: self.save(sheet=self.paired), "save")
         self.save_button.setShortcut(QKeySequence.StandardKey.Save)
         row.addWidget(self.save_button)
         self.export_button = button("Export files", self.export_files, "export", "primary")
@@ -435,7 +437,8 @@ class MainWindow(QMainWindow):
         tools, column = box(name="tools", margins=(20, 20, 20, 20), gap=9)
         area.setWidget(tools)
         self.shared, settings = box(name="shared", margins=(12, 10, 12, 12), gap=7)
-        settings.addWidget(label("Shared sheet", "section"))
+        self.sheet_heading = label("Shared sheet", "section")
+        settings.addWidget(self.sheet_heading)
         settings.addWidget(label("White Dove · Letter · 2 × R20", "muted"))
         batch, row = box(QHBoxLayout)
         row.addWidget(label("White sheets"))
@@ -463,6 +466,8 @@ class MainWindow(QMainWindow):
         self.edit_heading = label("Customize", "heading")
         row.addWidget(self.edit_heading)
         row.addStretch()
+        self.save_card = button("Save card", self.save, style="text")
+        row.addWidget(self.save_card)
         row.addWidget(button("Reset", self.reset, style="text"))
         column.addWidget(heading)
         self.size = combo("Finished size", [f"{key}    {w:g} × {h:g} in" if key != "5 × 7" else "5 × 7 in"
@@ -735,6 +740,7 @@ class MainWindow(QMainWindow):
     def refresh(self):
         card = self.card
         self.shared.setVisible(self.paired)
+        self.save_card.setVisible(self.paired)
         self.tab_bar.setVisible(self.paired)
         self.match.setVisible(self.paired)
         for widget in (self.single_size, self.fold_group, self.card_colors, self.single_batch,
@@ -828,34 +834,55 @@ class MainWindow(QMainWindow):
         if self.paired:
             self.refresh_letter()
 
-    def read_presets(self):
+    def read_presets(self, *, sheet=False):
         try:
-            return load_presets()
+            return load_sheet_presets() if sheet else load_presets()
         except (OSError, TypeError, ValueError) as error:
-            QMessageBox.warning(self, "Cannot read presets", str(error))
+            kind = "sheet" if sheet else "card"
+            QMessageBox.warning(self, f"Cannot read {kind} presets", str(error))
             return None
 
-    def save(self):
-        title = f"Save {HALVES[self.half].lower()} card" if self.paired else "Save preset"
-        name, ok = QInputDialog.getText(self, title, "Preset name",
-                                       text=self.preset_names[self.draft] or self.card.title)
+    def sheet_snapshot(self):
+        self.remember_view()
+        top, bottom = self.job.cards
+        job = replace(self.job, top=top, bottom=bottom)
+        return SheetPreset(job, tuple(self.preset_names[:2]), tuple(self.foil_views[:2]),
+                           self.half, self.letter_view, self.opening.value(), self.keep_colors.isChecked())
+
+    def save(self, *, sheet=False):
+        if sheet:
+            title = "Save both cards and sheet settings"
+            default = self.sheet_name or " + ".join(c.template["title"] for c in self.job.cards)
+        else:
+            title = f"Save {HALVES[self.half].lower()} card" if self.paired else "Save preset"
+            default = self.preset_names[self.draft] or self.card.title
+        name, ok = QInputDialog.getText(self, title, "Preset name", text=default)
         name = name.strip()
         if not ok or not name:
             return
-        saved = self.read_presets()
+        saved = self.read_presets(sheet=sheet)
         if saved is None:
             return
-        if name in saved and QMessageBox.question(self, "Replace preset?", name) != QMessageBox.StandardButton.Yes:
+        kind = "sheet" if sheet else "card"
+        if name in saved and QMessageBox.question(
+                self, f"Replace {kind} preset?", name) != QMessageBox.StandardButton.Yes:
             return
-        saved[name] = self.card
         try:
-            write_presets(saved)
-            self.preset_names[self.draft] = name
-            if self.paired:
-                self.refresh_letter()
-            self.description.setText("Preset saved")
+            if sheet:
+                saved[name] = self.sheet_snapshot()
+                write_sheet_presets(saved)
+                self.sheet_name = name
+            else:
+                saved[name] = self.card
+                write_presets(saved)
+                self.preset_names[self.draft] = name
         except OSError as error:
             QMessageBox.warning(self, "Cannot save preset", str(error))
+            return
+        if self.paired:
+            self.refresh_letter()
+        if self.export_button.isEnabled():
+            self.description.setText("Sheet preset saved" if sheet else "Card preset saved")
 
     @property
     def draft(self):
@@ -879,7 +906,8 @@ class MainWindow(QMainWindow):
         self.show_preview.setText("3D card" if self.paired else "3D preview")
         self.presets.setText("Load preset" if self.paired else "Presets")
         self.presets.setToolTip("")
-        self.save_button.setToolTip("")
+        self.save_button.setText("Save sheet" if self.paired else "Save preset")
+        self.save_button.setToolTip("Save both cards and all sheet settings" if self.paired else "")
         self.description.setStyleSheet("")
         anchor = self.paper_heading if self.paired else self.version_anchor
         self.inspector_layout.removeWidget(self.version_controls)
@@ -948,8 +976,12 @@ class MainWindow(QMainWindow):
         self.job = self.job.with_card(self.half, self.card)
         cards = self.job.cards
         self.halves.button(self.half).setChecked(True)
-        self.presets.setToolTip(f"Load a preset into the {HALVES[self.half].lower()} card")
-        self.save_button.setToolTip(f"Save the {HALVES[self.half].lower()} card as a preset")
+        self.presets.setToolTip(f"Load a whole sheet or just the {HALVES[self.half].lower()} card")
+        self.save_card.setToolTip(f"Save only the {HALVES[self.half].lower()} card")
+        title = f"Sheet · {self.sheet_name}" if self.sheet_name else "Shared sheet"
+        self.sheet_heading.setToolTip(title)
+        self.sheet_heading.setText(self.sheet_heading.fontMetrics().elidedText(
+            title, Qt.TextElideMode.ElideRight, 240))
         self.sheet_preview.job = self.job
         self.sheet_preview.active = self.half
         self.sheet_preview.update()
@@ -998,27 +1030,65 @@ class MainWindow(QMainWindow):
         self.description.setStyleSheet("color:#ad3c30" if errors else "")
 
     def open_presets(self):
-        saved = self.read_presets()
-        if saved is None:
-            return
-        if not saved:
-            QMessageBox.information(self, "Presets", "Use Save preset to keep your first card.")
+        cards = self.read_presets()
+        sheets = self.read_presets(sheet=True)
+        if not cards and not sheets:
+            if cards is not None and sheets is not None:
+                QMessageBox.information(self, "Presets", "Save a card or a whole Letter sheet to load it here.")
             return
         menu = QMenu(self)
-        if self.paired:
-            menu.addSection(f"Load into {HALVES[self.half].lower()} card")
-        for name in sorted(saved, key=str.casefold):
-            menu.addAction(name.replace("&", "&&")).setData(name)
+        sheet_actions = {}
+        if sheets:
+            # Some native Qt styles hide section titles. Always distinguish the two libraries.
+            menu.addAction("2 on Letter · both cards and settings").setEnabled(False)
+            for name in sorted(sheets, key=str.casefold):
+                action = menu.addAction(name.replace("&", "&&"))
+                sheet_actions[action] = name
+        if cards:
+            target = f"Load into {HALVES[self.half].lower()} card" if self.paired else "Single cards"
+            if sheets:
+                menu.addSeparator()
+            menu.addAction(target).setEnabled(False)
+            for name in sorted(cards, key=str.casefold):
+                menu.addAction(name.replace("&", "&&")).setData(name)
         action = menu.exec(self.presets.mapToGlobal(self.presets.rect().bottomLeft()))
-        if action and action.data() in saved:
-            self.load(saved[action.data()], action.data())
+        if action in sheet_actions:
+            name = sheet_actions[action]
+            self.load_sheet(sheets[name], name)
+        elif action and cards and action.data() in cards:
+            self.load(cards[action.data()], action.data())
         menu.deleteLater()
 
-    def load(self, card, name=""):
-        self.preset_names[self.draft] = name
+    def clear_filters(self):
         self.collection.setCurrentIndex(0)
         self.search.clear()
         self.level.setCurrentIndex(0)
+
+    def load_sheet(self, preset, name):
+        self.clear_filters()
+        self.sheet_name = name
+        self.job = preset.job
+        self.half = preset.half
+        self.letter_view = preset.view
+        self.keep_colors.setChecked(preset.keep_colors)
+        self.foil_views[:2] = preset.lighting
+        self.preset_names[:2] = preset.names
+        # Avoid rebuilding a partially restored job via change_sheet().
+        with QSignalBlocker(self.sets), QSignalBlocker(self.sheet_fold):
+            self.sets.setValue(self.job.sets)
+            self.sheet_fold.setCurrentIndex(int(self.job.score))
+        if self.paired:
+            self.restore_card()
+            self.switch(self.letter_view)
+        else:
+            self.pair_button.setChecked(True)
+            self.change_mode()
+        self.opening.setValue(preset.opening)
+        self.controls.verticalScrollBar().setValue(0)
+
+    def load(self, card, name=""):
+        self.preset_names[self.draft] = name
+        self.clear_filters()
         with QSignalBlocker(self.gallery):
             self.gallery.setCurrentRow(ENTRIES.index(card.template))
         self.gallery.scrollToItem(self.gallery.currentItem())
