@@ -83,6 +83,11 @@ def expand(elements):
             for i in range(count):
                 for piece in paths:
                     yield piece.translated(i*dx, i*dy)
+        elif kind == "rotate":
+            angle, x, y, *pieces = args
+            transform = QTransform().translate(x, y).rotate(angle).translate(-x, -y)
+            for piece in expand(pieces):
+                yield transform.map(piece)
         elif kind == "ring":
             count, *pieces = args
             x, y = pieces.pop(0) if isinstance(pieces[0][0], (int, float)) else (50, 50)

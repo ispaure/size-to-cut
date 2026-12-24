@@ -1,6 +1,6 @@
 # Size to Cut
 
-Make Christmas and everyday cards from flat cardstock and a contrasting insert. Choose from 120 designs, each with a Simple and a Complex version,
+Make Christmas and everyday cards from flat cardstock and a contrasting insert. Choose from 121 designs, each with a Simple and a Complex version,
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
@@ -62,6 +62,14 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    front and the white paper covers them on the inside. Write on the blank panel and fold the cover over it.
    The defaults require no pen, scoring tool, printer or adhesive.
 
+### Sea Turtle
+
+Search **Sea Turtle** under **Papercuts**. The three flowers and scrolls have
+52 openings in Simple. Complex adds a double shell rim, open petals and lattice
+flippers for 144 openings. Keep the design at full size on R20 or larger and
+try it on scrap first. The white paper stays connected around the silhouette.
+A dark insert makes the floral detail easier to see.
+
 ### Easy to weed
 
 Choose **Easy to weed** in the collection menu to see 14 designs with broad cutouts.
@@ -69,9 +77,8 @@ Search for **hearts**, **music**, **western**, **Thai pop**, **rabbit**, **turtl
 The number under each thumbnail counts the pieces to lift from the mat. The Simple
 versions have 3–7 openings each and the Complex versions have 7–15.
 
-Search for **Sea Turtle** or **tortue** for a smiling hatchling with a flower on its
-shell. Simple has seven openings. Complex adds curling leaves and flipper details
-for a total of fourteen.
+For a turtle with fewer pieces, choose **Hatchling**. Simple has seven openings.
+Complex adds curling leaves and flipper details for a total of fourteen.
 
 For the least cleanup, start with **Swing Notes**, **Desert Sun** or **Cat Nap** in
 Simple, leave **Front stencil** empty and choose **No border**. Shrinking the design

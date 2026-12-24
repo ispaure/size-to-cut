@@ -76,8 +76,8 @@
     ["path","M 58 17 Q 79 7 91 32 Q 103 53 88 67 Q 78 52 59 52"],
     ["path","M 4 65 Q 12 73 33 74 C 59 75 54 54 70 58 C 97 67 82 94 48 92 Q 7 94 4 65"]
   ]},
-  {"id":"turtle","title":"Sea Turtle","level":"Simple","colors":["Pine","White"],"tags":"animal animals wildlife ocean sea turtle baby tortoise hatchling cute floral flower blossom scroll flourish beach tropical tortue de mer","shapes":[
-    ["path","M 50 0 C 58 0 64 6 64 12 L 61 11 C 59 5 53 8 55 13 Q 57 16 61 14 L 64 15 Q 63 21 56 24 L 51.4 23 L 51.4 21 Q 56 20 55 16 Q 50 21 45 16 Q 44 20 48.6 21 L 48.6 23 L 44 24 Q 37 21 36 15 L 39 14 Q 43 16 45 13 C 47 8 41 5 39 11 L 36 12 C 36 6 42 0 50 0"],
+  {"id":"turtle","title":"Hatchling","level":"Simple","colors":["Pine","White"],"tags":"animal animals wildlife ocean turtle baby tortoise hatchling floral flower blossom scroll flourish beach tropical tortue de mer","shapes":[
+    ["path","M 50 0 C 54 0 57 5 57 11 Q 56 19 60 24 Q 50 21 40 24 Q 44 18 43 11 C 43 5 46 0 50 0"],
     ["mirror",50,["path","M 29 29 C 19 18 4 22 1 43 C 0 54 5 55 11 49 C 16 43 19 41 21 41 Q 24 34 29 29"],["path","M 24 76 C 14 79 15 96 21 96 C 27 96 32 90 34 87 Q 28 82 24 76"]],
     ["mirror",50,["path","M 48.4 27 C 31 27 19 43 21 61 C 23 77 37 88 48.4 93 L 48.4 75 C 39 70 43 65 46 60 C 33 69 23 59 30 54 Q 32 52 43 55 C 27 47 36 35 43 41 Q 46 43 48.4 51"]]
   ]}

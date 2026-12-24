@@ -129,6 +129,20 @@ class LetterTests(unittest.TestCase):
                 self.assertEqual(ET.parse(path).getroot()[0].get("d").count("Z"),
                                  sum(pattern(c).openings for c in job.cards))
 
+    def test_sea_turtle_search_and_both_fronts_on_letter(self):
+        editor = MainWindow()
+        self.addCleanup(editor.close)
+        editor.search.setText("Sea Turtle")
+        visible = [item["id"] for i, item in enumerate(ENTRIES) if not editor.gallery.isRowHidden(i)]
+        self.assertEqual(visible, ["filigree-turtle"])
+        card = Card(design=visible[0])
+        pair = LetterPair(card, replace(card, variant="Complex"))
+        self.assertEqual([pattern(c).openings for c in pair.cards], [52, 144])
+        file = export_pair(pair, self.folder) / "two-cards.svg"
+        self.assertTrue(QSvgRenderer(str(file)).isValid())
+        layer = ET.parse(file).getroot()[0]
+        self.assertEqual(layer.get("d").count("Z"), 52 + 144)
+
     def test_christian_collection_and_both_versions_on_letter(self):
         editor = MainWindow()
         self.addCleanup(editor.close)

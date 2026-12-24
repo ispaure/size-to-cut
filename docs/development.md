@@ -115,7 +115,9 @@ documented bootstrap that finds those helpers: the running Manager's inside a ru
 Add a unique ID to a collection in `templates/cards/` (registered in `cards.COLLECTIONS`) with a title, level, two palette names
 and a list of closed apertures on a 100 × 100 grid. See `motifs.shape` for the vocabulary.
 A path uses space-separated absolute M, L, C or Q commands. A ring rotates its shapes around
-(50, 50) or an explicit center. A mirror reflects across a vertical axis and a row repeats
+(50, 50) or an explicit center. Use `["rotate", degrees, x, y, ...shapes]` to turn
+a group once clockwise about (x, y), keeping the apertures separate.
+A mirror reflects across a vertical axis and a row repeats
 at fixed offsets. Stitch designs use a grid of strings with `#` marking each opening.
 
 Add a matching key in `complex.json`. Each entry can supply its own `shapes`, a

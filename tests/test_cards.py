@@ -25,7 +25,7 @@ class CardTests(unittest.TestCase):
         cls.app = create_application()
 
     def test_distinct_templates(self):
-        self.assertGreaterEqual(len(DESIGNS), 120)
+        self.assertGreaterEqual(len(DESIGNS), 121)
         self.assertEqual(len(DESIGNS), len(TEMPLATES))
         self.assertEqual({d["level"] for d in TEMPLATES}, set(LEVELS))
         self.assertEqual(len({path_data(motif(key), True) for key in DESIGNS}), len(DESIGNS))
