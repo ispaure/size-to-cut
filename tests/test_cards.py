@@ -25,7 +25,7 @@ class CardTests(unittest.TestCase):
         cls.app = create_application()
 
     def test_distinct_templates(self):
-        self.assertGreaterEqual(len(DESIGNS), 119)
+        self.assertGreaterEqual(len(DESIGNS), 120)
         self.assertEqual(len(DESIGNS), len(TEMPLATES))
         self.assertEqual({d["level"] for d in TEMPLATES}, set(LEVELS))
         self.assertEqual(len({path_data(motif(key), True) for key in DESIGNS}), len(DESIGNS))
@@ -36,7 +36,7 @@ class CardTests(unittest.TestCase):
         stroke = QPainterPathStroker()
         zoom = QTransform.fromScale(10, 10)
         items = [t for t in TEMPLATES if t["collection"] == "Easy to weed"]
-        self.assertGreaterEqual(len(items), 13)
+        self.assertGreaterEqual(len(items), 14)
         for item in items:
             key = item["id"]
             self.assertNotIn("rows", item)

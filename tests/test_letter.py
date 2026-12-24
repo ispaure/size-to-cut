@@ -114,7 +114,7 @@ class LetterTests(unittest.TestCase):
         items = [t for t in DESIGNS.values() if t["collection"] == "Easy to weed"]
         self.assertEqual(editor.count.text(), f"{len(items)} designs")
         for query, minimum in (("hearts", 3), ("music", 2), ("western", 2), ("Thai pop", 2),
-                               ("rabbit", 1), ("animals", 4)):
+                               ("rabbit", 1), ("animals", 5), ("turtle", 1), ("tortue", 1)):
             editor.search.setText(query)
             self.assertGreaterEqual(int(editor.count.text().split()[0]), minimum, query)
         for item in items:
