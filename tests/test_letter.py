@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QMenu
 from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
 from size_to_cut.export import export, path_data
+from size_to_cut.gallery import ENTRIES
 from size_to_cut.geometry import pattern
 from size_to_cut.letter import LetterPair, export_pair, load_sheet_presets
 from size_to_cut.stock import PACKS
@@ -105,6 +106,28 @@ class LetterTests(unittest.TestCase):
         self.assertEqual(counts(LetterPair(solid, solid)), [(SMALL, 1, 2)])
         self.assertEqual(counts(LetterPair(solid, self.first)), [(SMALL, 1, 1), (LETTER, 4, 1)])
         self.assertEqual(counts(replace(self.pair, sets=50)), [(LETTER, 4, 25)])
+
+    def test_easy_to_weed_gallery_and_paired_exports(self):
+        editor = MainWindow()
+        self.addCleanup(editor.close)
+        editor.collection.setCurrentText("Easy to weed")
+        items = [t for t in DESIGNS.values() if t["collection"] == "Easy to weed"]
+        self.assertEqual(editor.count.text(), f"{len(items)} designs")
+        for query, minimum in (("hearts", 3), ("music", 2), ("western", 2), ("Thai pop", 2),
+                               ("rabbit", 1), ("animals", 4)):
+            editor.search.setText(query)
+            self.assertGreaterEqual(int(editor.count.text().split()[0]), minimum, query)
+        for item in items:
+            with self.subTest(design=item["id"]):
+                front = Card(design=item["id"])
+                job = LetterPair(front, replace(front, variant="Complex"))
+                for card in job.cards:
+                    _, caption = editor.gallery.itemDelegate().front(ENTRIES.index(item), card.variant, 1.)
+                    self.assertEqual(caption, f"{pattern(card).openings} openings")
+                path = export_pair(job, self.folder) / "two-cards.svg"
+                self.assertTrue(QSvgRenderer(str(path)).isValid())
+                self.assertEqual(ET.parse(path).getroot()[0].get("d").count("Z"),
+                                 sum(pattern(c).openings for c in job.cards))
 
     def test_christian_collection_and_both_versions_on_letter(self):
         editor = MainWindow()

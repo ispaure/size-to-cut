@@ -1,0 +1,79 @@
+[
+  {"id":"heartflight","title":"Winged Heart","level":"Simple","colors":["Berry","White"],"tags":"hearts love anniversary romance valentines wedding amour coeur wings flying freedom","shapes":[
+    ["path","M 50 81 C 41 72 26 63 26 48 C 26 34 41 29 50 41 C 59 29 74 34 74 48 C 74 63 59 72 50 81"],
+    ["mirror",50,["path","M 33 31 C 21 31 21 50 22 54 C 8 52 3 38 1 17 C 10 25 26 19 33 31"],["path","M 8 52 Q 15 58 23 59 L 30 70 Q 13 69 8 52"]]
+  ]},
+  {"id":"heartbloom","title":"Heart Bloom","level":"Simple","colors":["Berry","White"],"tags":"hearts love anniversary romance valentines wedding amour coeur tulip flowers garden botanical","shapes":[
+    ["mirror",50,["path","M 47 26 C 24 -3 -9 21 8 51 Q 18 44 30 48 Q 17 26 47 26"],["path","M 48 95 Q 28 80 10 55 Q 34 47 48 78"]],
+    ["path","M 50 66 Q 31 59 33 33 Q 42 33 50 43 Q 58 33 67 33 Q 69 59 50 66"]
+  ]},
+  {"id":"heartpost","title":"Love Letter","level":"Simple","colors":["Berry","White"],"tags":"hearts love anniversary romance valentines wedding amour coeur envelope mail post","shapes":[
+    ["path","M 50 69 C 44 63 33 57 33 48 C 33 38 44 36 50 44 C 56 36 67 38 67 48 C 67 57 56 63 50 69"],
+    ["mirror",50,["path","M 4 30 L 29 49 Q 29 54 32 57 L 4 80"]],
+    ["path","M 9 82 L 35 60 L 50 74 L 65 60 L 91 82"],
+    ["path","M 8 27 L 92 27 L 69 44 Q 63 30 50 39 Q 37 30 31 44"]
+  ]},
+  {"id":"duet","title":"Swing Notes","level":"Simple","colors":["Midnight","White"],"tags":"music melody concert musician jazz song notes duo dance quavers","shapes":[
+    ["path","M 23 62 L 23 20 L 74 6 L 74 53 C 74 65 50 71 50 58 C 50 50 60 46 67 48 L 67 24 L 30 34 L 30 67 C 30 81 5 86 5 73 Q 5 61 23 62"],
+    ["path","M 16 88 C 45 86 62 66 97 77 C 69 78 46 108 16 88"],
+    ["path","M 80 9 C 98 13 103 32 82 43 Q 93 26 80 23"]
+  ]},
+  {"id":"recital","title":"Grand Piano","level":"Simple","colors":["Midnight","White"],"tags":"music melody concert musician piano jazz song grand recital keys classical","shapes":[
+    ["path","M 6 43 C 9 20 25 1 45 6 C 63 10 46 32 80 25 Q 94 23 94 43"],
+    ["path","M 5 47 L 95 47 L 92 60 L 8 60"],
+    ["mirror",50,["path","M 9 80 L 21 80 L 16 98 L 10 98"]],
+    ["path","M 8 64 L 20 64 L 20 71 L 25 71 L 25 64 L 35 64 L 35 71 L 40 71 L 40 64 L 60 64 L 60 71 L 65 71 L 65 64 L 75 64 L 75 71 L 80 71 L 80 64 L 92 64 L 96 76 L 4 76"]
+  ]},
+  {"id":"cowboot","title":"Rodeo Boot","level":"Simple","colors":["Berry","White"],"tags":"western country cowboy cowgirl rodeo ranch wild west boots spur leather texas","shapes":[
+    ["path","M 14 4 Q 30 4 39 15 Q 51 4 69 4 L 67 17 Q 52 17 39 28 Q 29 18 17 17"],
+    ["path","M 18 21 Q 29 22 39 33 Q 54 21 67 21 L 63 55 L 25 55"],
+    ["path","M 25 59 L 64 59 C 67 69 76 75 91 74 Q 100 73 96 83 L 56 83 Q 42 74 24 78"],
+    ["path","M 23 82 Q 34 79 46 84 L 43 96 L 21 96"],
+    ["path","M 52 86 L 96 86 Q 84 100 55 94"]
+  ]},
+  {"id":"saguaro","title":"Desert Sun","level":"Simple","colors":["Gold","White"],"tags":"western country cowboy cowgirl rodeo ranch wild west sunset desert cactus mountain arizona","shapes":[
+    ["path","M 24 73 L 24 51 Q 5 50 5 35 L 5 25 Q 10 18 15 25 L 15 34 Q 15 40 24 40 L 24 10 C 24 0 37 0 37 10 L 37 49 Q 45 49 45 42 L 45 34 Q 50 27 55 34 L 55 44 Q 55 58 37 60 L 37 73"],
+    ["path","M 42 73 L 60 51 L 71 58 L 84 41 L 99 73"],
+    ["oval",77,22,16,16],
+    ["path","M 2 79 Q 23 72 53 81 Q 79 88 97 78 Q 75 104 40 91 Q 18 82 2 89"]
+  ]},
+  {"id":"lotusmic","title":"Lotus Mic","level":"Simple","colors":["Berry","White"],"tags":"thai pop t-pop tpop thailand idol fandom concert music stage bangkok fans singer microphone lotus karaoke vocals","shapes":[
+    ["path","M 31 24 C 31 -3 69 -3 69 24"],
+    ["path","M 31 28 L 69 28 Q 68 43 50 45 Q 32 43 31 28"],
+    ["path","M 38 46 Q 50 52 62 46 L 55 94 Q 50 99 45 94"],
+    ["mirror",50,["path","M 38 76 C 18 68 10 43 23 23 C 25 42 36 42 38 76"],["path","M 37 84 Q 13 85 1 53 Q 16 64 20 65 Q 27 76 37 84"]]
+  ]},
+  {"id":"fanlight","title":"T-Pop Light","level":"Simple","colors":["Midnight","White"],"tags":"thai pop t-pop tpop thailand idol fandom concert music stage bangkok fans fan light stick superstar encore cheering wand star lightstick","shapes":[
+    ["star",50,31,19,5,0.53],
+    ["mirror",50,["path","M 45 3 C 22 5 11 39 35 52 C 25 35 27 17 45 3"]],
+    ["path","M 35 54 Q 50 59 65 54 L 62 64 L 38 64"],
+    ["path","M 39 68 L 61 68 L 57 95 Q 50 100 43 95"],
+    ["mirror",50,["path","M 14 66 Q 0 55 4 28 Q 19 44 14 66"]]
+  ]},
+  {"id":"moonbunny","title":"Moon Rabbit","level":"Simple","colors":["Midnight","White"],"tags":"animals animal wildlife nature rabbit hare bunny moon lapin pet","shapes":[
+    ["path","M 67 33 C 44 32 30 12 35 7 C 40 1 61 14 67 33"],
+    ["path","M 71 32 C 64 17 68 1 76 2 C 83 4 84 20 71 32"],
+    ["path","M 54 48 Q 58 35 72 36 C 82 36 95 50 84 55 Q 70 61 54 48"],
+    ["path","M 58 55 Q 70 62 74 61 Q 80 67 74 78 L 84 91 L 69 91 Q 61 74 46 73 Q 61 79 63 91 L 25 91 C 14 77 31 52 58 55"],
+    ["path","M 18 84 C 1 91 -1 68 20 71 Q 17 77 18 84"],
+    ["path","M 26 8 C -12 19 0 69 37 54 C 11 51 9 26 26 8"]
+  ]},
+  {"id":"bluetide","title":"Blue Whale","level":"Simple","colors":["Midnight","White"],"tags":"animals animal wildlife nature whale ocean sea splash waves marine","shapes":[
+    ["path","M 4 50 C 7 29 33 23 55 40 Q 78 58 85 32 L 92 33 C 92 71 56 86 20 69 Q 11 65 7 57 Q 22 65 31 52 Q 15 58 4 50"],
+    ["path","M 86 29 Q 65 28 64 10 Q 79 9 85 18 Q 89 5 99 4 Q 100 23 86 29"],
+    ["path","M 3 79 C 34 70 61 95 98 69 Q 87 97 51 91 Q 25 85 3 91"],
+    ["path","M 31 25 Q 12 27 11 10 Q 26 5 31 25"],
+    ["path","M 36 26 Q 34 5 51 4 Q 55 21 36 26"]
+  ]},
+  {"id":"swallowtail","title":"Butterfly","level":"Simple","colors":["Gold","White"],"tags":"animals animal wildlife nature butterfly monarch swallowtail wings garden papillon","shapes":[
+    ["mirror",50,["path","M 42 47 C 22 48 3 34 2 9 C 21 4 42 21 42 47"],["path","M 42 53 C 43 84 20 103 9 86 Q 1 64 22 48 Q 31 53 42 53"]],
+    ["path","M 50 24 C 42 30 46 73 50 86 C 54 73 58 30 50 24"],
+    ["mirror",50,["path","M 46 25 Q 32 19 33 5 Q 46 8 46 25"]]
+  ]},
+  {"id":"catnap","title":"Cat Nap","level":"Simple","colors":["Pine","White"],"tags":"animals animal wildlife nature sleep kitten cat kitty pet chat curled","shapes":[
+    ["path","M 11 47 L 8 24 Q 20 26 27 35 Q 34 32 41 34 L 54 23 L 53 47 Q 46 58 37 49 L 26 49 Q 17 57 11 47"],
+    ["path","M 10 52 Q 18 63 28 53 L 35 53 Q 42 61 53 53 Q 56 68 32 70 Q 13 69 10 52"],
+    ["path","M 58 17 Q 79 7 91 32 Q 103 53 88 67 Q 78 52 59 52"],
+    ["path","M 4 65 Q 12 73 33 74 C 59 75 54 54 70 58 C 97 67 82 94 48 92 Q 7 94 4 65"]
+  ]}
+]

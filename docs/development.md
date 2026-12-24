@@ -125,6 +125,11 @@ Each polyline leaves a strip of white paper across the original opening. Use
 The `add`, `crown` and `scene` fields add individual accents, radial ornaments and
 surrounding scenery where there is clearance. Keep the Simple version unchanged.
 
+For **Easy to weed**, use broad shapes and keep the opening count at seven or fewer
+in Simple and fifteen or fewer in Complex. The default R20 test checks that every
+opening has room for a 4 mm circle somewhere inside, so even a curved scrap has
+a spot to lift. This check excludes optional lettering and borders.
+
 Separate all contours to leave paper bridges. The editor uniformly fits each design
 and reserves space for stencil lettering. Tests check separation and insert clearance.
 Use `Card.window_height` and `Card.window_top` to position all artwork, lettering,

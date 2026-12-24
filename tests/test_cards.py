@@ -25,10 +25,31 @@ class CardTests(unittest.TestCase):
         cls.app = create_application()
 
     def test_distinct_templates(self):
-        self.assertGreaterEqual(len(DESIGNS), 106)
+        self.assertGreaterEqual(len(DESIGNS), 119)
         self.assertEqual(len(DESIGNS), len(TEMPLATES))
         self.assertEqual({d["level"] for d in TEMPLATES}, set(LEVELS))
         self.assertEqual(len({path_data(motif(key), True) for key in DESIGNS}), len(DESIGNS))
+
+    def test_easy_to_weed_shapes_have_room_to_lift(self):
+        # A long, skinny cut can have a large bounding box. Inset each opening
+        # by 2 mm and check there is still material to pick up at default R20.
+        stroke = QPainterPathStroker()
+        zoom = QTransform.fromScale(10, 10)
+        items = [t for t in TEMPLATES if t["collection"] == "Easy to weed"]
+        self.assertGreaterEqual(len(items), 13)
+        for item in items:
+            key = item["id"]
+            self.assertNotIn("rows", item)
+            for variant, limit in (("Simple", 7), ("Complex", 15)):
+                with self.subTest(key=key, variant=variant):
+                    card = Card(design=key, variant=variant)
+                    front = pattern(card).front
+                    self.assertLessEqual(front.openings, limit)
+                    scale = front.art.boundingRect().width() / motif(key, variant).boundingRect().width()
+                    stroke.setWidth(10 * 4 / scale)
+                    for i, path in enumerate(contours(key, variant)):
+                        hole = zoom.map(path)
+                        self.assertFalse(hole.subtracted(stroke.createStroke(hole)).isEmpty(), i)
 
     def test_no_overlapping_cuts_or_fragile_bridges(self):
         stroke = QPainterPathStroker()

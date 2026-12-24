@@ -284,7 +284,7 @@ class Preview(QWidget):
         self.white_reverse = False
         self.flat = False
         self.setMinimumSize(230, 215)
-        self.setAccessibleName("Christmas card preview")
+        self.setAccessibleName("Card preview")
 
     def paintEvent(self, event):
         p = QPainter(self)

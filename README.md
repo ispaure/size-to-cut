@@ -1,6 +1,6 @@
 # Size to Cut
 
-Make Christmas cards from flat cardstock and a contrasting insert. Choose from 106 designs, each with a Simple and a Complex version,
+Make Christmas and everyday cards from flat cardstock and a contrasting insert. Choose from 119 designs, each with a Simple and a Complex version,
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
@@ -61,6 +61,17 @@ Linux. Personal launcher overrides go in `configuration/launch_config.ini` insid
    facing through the design. Leave each rectangle intact. Its four tips show through the
    front and the white paper covers them on the inside. Write on the blank panel and fold the cover over it.
    The defaults require no pen, scoring tool, printer or adhesive.
+
+### Easy to weed
+
+Choose **Easy to weed** in the collection menu to see 13 designs with broad cutouts.
+Search for **hearts**, **music**, **western**, **Thai pop**, **rabbit** or **animals**.
+The number under each thumbnail counts the pieces to lift from the mat. The Simple
+versions have 3–7 openings each and the Complex versions have 7–15.
+
+For the least cleanup, start with **Swing Notes**, **Desert Sun** or **Cat Nap** in
+Simple, leave **Front stencil** empty and choose **No border**. Shrinking the design
+or adding lettering can make the pieces smaller. Try scrap cardstock first.
 
 ### Christian Christmas collection
 
@@ -175,7 +186,7 @@ first: it creates `.venv`, which both operations use.
 | Folder | Contents |
 | --- | --- |
 | `src/` | The app: its package `size_to_cut/` and `launch.py`, the script the launchers run. |
-| `templates/cards/` | Christmas designs with color suggestions, difficulty and cut shapes. |
+| `templates/cards/` | Card designs with color suggestions, difficulty and cut shapes. |
 | `manager/` | What Build Manager steps and the test runner call; `manager_helpers.py` finds the Manager's build helpers. |
 | `tests/` | The tests and their runner, `run_tests.py`, which the Manager's Test operation calls. |
 | `docs/` | [The development notes](https://github.com/ispaure/size-to-cut/blob/main/docs/development.md). |

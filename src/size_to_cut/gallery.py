@@ -37,7 +37,8 @@ def thumbnail(item, variant, ratio):
         painter.scale(scale, scale)
         painter.fillRect(QRectF(2, 3, card.width, card.height), QColor(0, 0, 0, 24))
         cover(painter, leaf, card)
-    detail = f"{leaf.openings} openings" if variant == "Complex" else item["level"]
+    count_pieces = variant == "Complex" or item["collection"] == "Easy to weed"
+    detail = f"{leaf.openings} openings" if count_pieces else item["level"]
     return image, detail
 
 
@@ -111,7 +112,7 @@ class Gallery(QListWidget):
     def __init__(self):
         super().__init__()
         self.variant = "Simple"
-        self.setAccessibleName("Christmas designs")
+        self.setAccessibleName("Card designs")
         self.setViewMode(QListView.ViewMode.IconMode)
         self.setMovement(QListView.Movement.Static)
         self.setResizeMode(QListView.ResizeMode.Adjust)

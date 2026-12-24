@@ -1,4 +1,4 @@
-"""The Christmas card workspace."""
+"""The card workspace."""
 from dataclasses import replace
 from pathlib import Path
 
@@ -248,7 +248,7 @@ class MainWindow(QMainWindow):
         side, column = box(name="side", margins=(15, 20, 12, 0), gap=12)
         side.setMinimumWidth(284)
         heading, row = box(QHBoxLayout, margins=(4, 0, 6, 0))
-        row.addWidget(label("Christmas", "heading"))
+        row.addWidget(label("Card designs", "heading"))
         row.addStretch()
         self.count = label("", "muted")
         row.addWidget(self.count)

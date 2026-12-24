@@ -44,7 +44,7 @@ CATALOGUE = PROJECT_ROOT / "templates/cards"
 COLLECTIONS = {
     "Papercuts": "papercuts.json", "Classics": "christmas.json",
     "Folk art": "folk.json", "Lace": "lace.json", "Stitches": "stitches.json",
-    "Christian": "christian.json",
+    "Christian": "christian.json", "Easy to weed": "bold.json",
 }
 
 
