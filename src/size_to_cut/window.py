@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QButtonGroup, QColorDialog, QComboBox, QDialog, QFileDialog, QFrame,
+    QButtonGroup, QColorDialog, QComboBox, QFileDialog, QFrame,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
     QStackedWidget, QPushButton, QSizePolicy, QSlider, QSpinBox, QSplitter, QVBoxLayout, QWidget,
 )
@@ -22,8 +22,8 @@ from .geometry import pattern
 from .export import export
 from .gallery import ENTRIES, Gallery, sample
 from .sampler import NOTES, SAMPLE, coupon, export_sample
-from .preview import PairPreview, Preview
-from .letter import HALVES, TITLE, LetterPair, export_pair
+from .preview import PairPreview, Preview, cover
+from .letter import HALVES, TITLE, LetterPair, export_pair, instructions
 from .style import STYLE, icon
 from .stock import CRICUT, PACKS, Papers, color_name, stock_label
 from .sheets import layouts, sheets
@@ -50,6 +50,7 @@ def line(layout):
     divider.setObjectName("divider")
     divider.setFixedHeight(1)
     layout.addWidget(divider)
+    return divider
 
 
 def button(text, slot, image="", style=""):
@@ -93,6 +94,60 @@ def slider(name, minimum, slot):
     return widget
 
 
+class CardTab(QPushButton):
+    """Always-visible selectors with a thumbnail of the actual edited front."""
+    def __init__(self, half):
+        super().__init__()
+        self.half = half
+        self.card = None
+        self.preset = ""
+        self.setObjectName("cardTab")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setCheckable(True)
+        self.setFixedHeight(60)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(90)
+
+    def set_card(self, card, error, preset):
+        if self.card == card and self.preset == preset:
+            return
+        self.card = card
+        self.preset = preset
+        self.error = error
+        self.setAccessibleName(f"{self.half} card · {card.title}")
+        source = f"{preset} · " if preset else ""
+        self.setToolTip(error or f"{source}{card.title} · {color_name(card.insert)} {card.insert_stock}")
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self.card is None:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        x = 10
+        if self.width() >= 140:
+            painter.save()
+            painter.translate(x, 8)
+            painter.scale(44/self.card.height, 44/self.card.height)
+            cover(painter, pattern(self.card).front, self.card)
+            painter.restore()
+            x += 45
+        painter.setPen(QColor("#ad3c30" if self.error else "#145447"))
+        font = painter.font()
+        font.setBold(True)
+        painter.setFont(font)
+        painter.drawText(x, 25, self.half + ("  !" if self.error else ""))
+        font.setBold(False)
+        font.setPixelSize(12)
+        painter.setFont(font)
+        painter.setPen(QColor("#435b55"))
+        title = painter.fontMetrics().elidedText(self.preset or self.card.title, Qt.TextElideMode.ElideRight,
+                                                self.width()-x-9)
+        painter.drawText(x, 43, title)
+        painter.end()
+
+
 class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -103,6 +158,14 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(920, 630)
         self.setStyleSheet(STYLE)
         self.card = sample(TEMPLATES[0])
+        self.paired = False
+        self.job = None
+        self.half = 0
+        self.single = self.card
+        self.preset_names = ["", "", ""]
+        self.foil_views = [(50, 70, 0)] * 3  # Top, bottom and single-card preview.
+        self.letter_view = 1
+        self.single_view = 0
         self.papers = Papers()
         root, column = box(name="root", gap=0)
         self.setCentralWidget(root)
@@ -134,11 +197,18 @@ class MainWindow(QMainWindow):
         row.addWidget(mark)
         row.addWidget(label(APP_NAME, "brand"))
         row.addSpacing(12)
-        row.addWidget(label("Cards    /    Christmas", "muted"))
+        modes, choices = box(QHBoxLayout, "switches", (3, 3, 3, 3), 2)
+        self.mode = QButtonGroup(self)
+        self.single_button = button("Single card", self.change_mode, style="switch")
+        self.pair_button = button("2 on Letter", self.change_mode, style="switch")
+        self.pair_button.setToolTip("Edit two R20 cards on one 8½ × 11 in white sheet")
+        for choice in (self.single_button, self.pair_button):
+            choice.setCheckable(True)
+            self.mode.addButton(choice)
+            choices.addWidget(choice)
+        self.single_button.setChecked(True)
+        row.addWidget(modes)
         row.addStretch()
-        self.pair_button = button("2 on Letter", self.pair_cards)
-        self.pair_button.setToolTip("Choose two card presets for one 8½ × 11 in white sheet")
-        row.addWidget(self.pair_button)
         self.presets = button("Presets", self.open_presets, "library")
         row.addWidget(self.presets)
         self.save_button = button("Save preset", self.save, "save")
@@ -164,6 +234,9 @@ class MainWindow(QMainWindow):
         from .guide import guide
         if self.views.currentIndex():
             QMessageBox.information(self, "Test cut", NOTES)
+        elif self.paired:
+            steps = instructions(self.job, self.job.inserts())
+            QMessageBox.information(self, TITLE, "\n\n".join(f"{title}\n{body}" for title, body in steps))
         elif self.card.fits:
             QMessageBox.information(self, "How to make this card", guide(pattern(self.card)))
         else:
@@ -229,7 +302,7 @@ class MainWindow(QMainWindow):
         text = label(NOTES)
         text.setWordWrap(True)
         column.addWidget(text)
-        column.addWidget(button("Back to card", lambda: self.load(self.card)))
+        column.addWidget(button("Back to card", lambda: self.load(self.card, self.preset_names[self.draft])))
         return area
 
     def show_test(self, active):
@@ -246,6 +319,7 @@ class MainWindow(QMainWindow):
                 self.show_test(True)
                 return
             chosen = sample(ENTRIES[index])
+            self.preset_names[self.draft] = ""
             colors = {} if self.keep_colors.isChecked() else dict(paper=chosen.paper, insert=chosen.insert)
             if colors and self.card.insert_stock == FOIL:
                 colors["insert"] = self.card.insert
@@ -253,6 +327,20 @@ class MainWindow(QMainWindow):
 
     def canvas(self):
         board, column = box(name="board", margins=(20, 20, 20, 21), gap=6)
+        self.tab_bar, tabs = box(QHBoxLayout, gap=8)
+        self.tab_bar.setFixedHeight(60)
+        self.halves = QButtonGroup(self)
+        for i, name in enumerate(HALVES):
+            tab = CardTab(name)
+            self.halves.addButton(tab, i)
+            tabs.addWidget(tab, 1)
+        self.halves.idClicked.connect(self.change_half)
+        self.swap = button("⇅", self.swap_cards, style="text")
+        self.swap.setAccessibleName("Swap top and bottom cards")
+        self.swap.setToolTip("Swap top and bottom cards")
+        self.swap.setFixedWidth(30)
+        tabs.insertWidget(1, self.swap)
+        column.addWidget(self.tab_bar)
         self.title = label("", "title")
         self.subtitle = label("", "muted")
         for text in (self.title, self.subtitle):
@@ -260,19 +348,23 @@ class MainWindow(QMainWindow):
             text.setWordWrap(True)
             column.addWidget(text)
         switches, row = box(QHBoxLayout, "switches", (3, 3, 3, 3), 2)
-        group = QButtonGroup(self)
-        for i, name in enumerate(("3D preview", "Cut layout")):
-            choice = button(name, lambda checked, flat=bool(i): self.switch(flat), style="switch")
+        self.view_buttons = QButtonGroup(self)
+        for i, name in enumerate(("3D preview", "Cut layout", "Inserts")):
+            choice = button(name, lambda checked, view=i: self.switch(view), style="switch")
             choice.setCheckable(True)
             choice.setChecked(i == 0)
-            group.addButton(choice)
+            self.view_buttons.addButton(choice, i)
             row.addWidget(choice)
-            if i == 0:
-                self.show_preview = choice
+        self.show_preview = self.view_buttons.button(0)
+        self.view_buttons.button(2).hide()
         column.addSpacing(7)
         column.addWidget(switches, 0, Qt.AlignmentFlag.AlignHCenter)
         self.preview = Preview()
         column.addWidget(self.preview, 1)
+        self.sheet_preview = PairPreview()
+        self.sheet_preview.halfSelected.connect(self.change_half)
+        self.sheet_preview.hide()
+        column.addWidget(self.sheet_preview, 1)
         self.legend = label("Solid   Cut      ·      Blue   Score   ", "caption")
         self.legend.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.legend.hide()
@@ -303,18 +395,30 @@ class MainWindow(QMainWindow):
         column.addWidget(self.description)
         return board
 
-    def switch(self, flat):
-        self.preview.flat = flat
-        self.legend.setVisible(flat)
-        self.fold_bar.setVisible(not flat)
+    def switch(self, view):
+        view = int(view)
+        if self.paired:
+            self.letter_view = view
+        else:
+            self.single_view = view
+        self.view_buttons.button(view).setChecked(True)
+        self.preview.flat = view != 0
+        self.sheet_preview.backing = view == 2
+        self.sheet_preview.setCursor(Qt.CursorShape.PointingHandCursor if view == 1 else Qt.CursorShape.ArrowCursor)
+        self.sheet_preview.setVisible(self.paired and view != 0)
+        self.preview.setVisible(not self.paired or view == 0)
+        self.legend.setVisible(view == 1)
+        self.fold_bar.setVisible(view == 0)
         self.refresh()
 
     def adjust_grain(self):
         self.preview.grain = self.grain.value()/100
+        self.update_sheet_light()
         self.preview.update()
 
     def adjust_light(self):
         self.preview.light = self.light.value()/100
+        self.update_sheet_light()
         self.preview.update()
 
     def show_reverse(self, index):
@@ -330,8 +434,34 @@ class MainWindow(QMainWindow):
         area.setFixedWidth(320)
         tools, column = box(name="tools", margins=(20, 20, 20, 20), gap=9)
         area.setWidget(tools)
+        self.shared, settings = box(name="shared", margins=(12, 10, 12, 12), gap=7)
+        settings.addWidget(label("Shared sheet", "section"))
+        settings.addWidget(label("White Dove · Letter · 2 × R20", "muted"))
+        batch, row = box(QHBoxLayout)
+        row.addWidget(label("White sheets"))
+        row.addStretch()
+        self.sets = QSpinBox()
+        self.sets.setRange(1, 50)
+        self.sets.setAccessibleName("White sheets")
+        self.sets.valueChanged.connect(self.change_sheet)
+        row.addWidget(self.sets)
+        settings.addWidget(batch)
+        self.sheet_fold = combo("Shared fold lines", ["Crease by hand", "Use scoring tool"], self.change_sheet)
+        settings.addWidget(self.sheet_fold)
+        settings.addWidget(label("Insert packing"))
+        self.fill = combo("Insert packing", ["4 per Letter sheet", "Exact quantity"], self.change_sheet)
+        self.fill.setToolTip("Fill each Letter sheet with four matching inserts, or cut only what you need.")
+        settings.addWidget(self.fill)
+        self.totals = label("")
+        self.totals.setWordWrap(True)
+        settings.addWidget(self.totals)
+        self.sheet_hint = label("", "muted")
+        self.sheet_hint.setWordWrap(True)
+        settings.addWidget(self.sheet_hint)
+        column.addWidget(self.shared)
         heading, row = box(QHBoxLayout)
-        row.addWidget(label("Customize", "heading"))
+        self.edit_heading = label("Customize", "heading")
+        row.addWidget(self.edit_heading)
         row.addStretch()
         row.addWidget(button("Reset", self.reset, style="text"))
         column.addWidget(heading)
@@ -347,9 +477,20 @@ class MainWindow(QMainWindow):
         self.border = combo("Cut border", BORDERS, self.edit)
         self.font = combo("Lettering", FONTS, self.edit)
         self.mount = combo("Backing", ["Corner slots", "Tape or glue"], self.edit)
-        for title, field in (("Finished card", self.size), ("Card sheet", self.sheet), ("Insert paper", self.pack)):
-            column.addWidget(label(title))
-            column.addWidget(field)
+        self.single_size, dimensions = box(gap=9)
+        for title, field in (("Finished card", self.size), ("Card sheet", self.sheet)):
+            dimensions.addWidget(label(title))
+            dimensions.addWidget(field)
+        column.addWidget(self.single_size)
+        self.inspector_layout = column
+        self.paper_heading, row = box(QHBoxLayout)
+        row.addWidget(label("Insert paper"))
+        row.addStretch()
+        self.match = button("Use for both", self.match_inserts, style="text")
+        self.match.setToolTip("Copy only this insert paper and color to the other card")
+        row.addWidget(self.match)
+        column.addWidget(self.paper_heading)
+        column.addWidget(self.pack)
         self.fit = label("", "muted")
         self.fit.setWordWrap(True)
         column.addWidget(self.fit)
@@ -359,6 +500,8 @@ class MainWindow(QMainWindow):
             layout.addWidget(label(title))
             layout.addWidget(field)
             fields.addWidget(group)
+            if field is self.fold:
+                self.fold_group = group
         column.addWidget(pair)
         self.inner_label = label("Inner panel design")
         column.addWidget(self.inner_label)
@@ -377,7 +520,7 @@ class MainWindow(QMainWindow):
         row.addWidget(self.keep_colors)
         column.addWidget(colors)
         self.swatches = {}
-        self.swatch_strip(column, "paper", SWATCHES, "Card")
+        self.card_colors = self.swatch_strip(column, "paper", SWATCHES, "Card")
         column.addWidget(label("Insert color · approximate"))
         self.strips = {}
         for stock, colors in PACKS.items():
@@ -410,7 +553,8 @@ class MainWindow(QMainWindow):
         self.reverse = combo("Foil reverse in preview", ["Back · matching foil", "Back · matte white"], self.show_reverse)
         self.reverse.setToolTip("Choose the reverse of your foil for preview only")
         column.addWidget(self.reverse)
-        column.addWidget(label("Design version"))
+        self.version_controls, detail = box(gap=8)
+        detail.addWidget(label("Design version"))
         versions, row = box(QHBoxLayout, "switches", (3, 3, 3, 3), 2)
         self.versions = QButtonGroup(self)
         for index, version in enumerate(VARIANTS):
@@ -420,19 +564,21 @@ class MainWindow(QMainWindow):
             pick.setToolTip("Use this version for the front and any inner design")
             self.versions.addButton(pick, index)
             row.addWidget(pick, 1)
-        column.addWidget(versions)
+        detail.addWidget(versions)
         scale, row = box(QHBoxLayout)
         row.addWidget(label("Design size"))
         row.addStretch()
         self.scale_value = label("", "muted")
         row.addWidget(self.scale_value)
-        column.addWidget(scale)
+        detail.addWidget(scale)
         self.scale = slider("Design size", 60, self.edit)
-        column.addWidget(self.scale)
-        line(column)
+        detail.addWidget(self.scale)
+        column.addWidget(self.version_controls)
+        self.version_anchor = line(column)
         self.details = label("", "muted")
         self.details.setWordWrap(True)
         column.addWidget(self.details)
+        self.single_batch, batch = box(gap=9)
         options, row = box(QHBoxLayout)
         row.addWidget(label("Copies per card"))
         self.copies = QSpinBox()
@@ -440,16 +586,17 @@ class MainWindow(QMainWindow):
         self.copies.setRange(1, 100)
         self.copies.valueChanged.connect(self.edit)
         row.addWidget(self.copies)
-        column.addWidget(options)
+        batch.addWidget(options)
         self.pairs = combo("Insert quantity", ["In pairs · keep a spare", "Exact quantity",
                                                 "Fill sheet · 4 per color"], self.edit)
-        column.addWidget(self.pairs)
+        batch.addWidget(self.pairs)
         self.quantity = label("", "muted")
         self.quantity.setWordWrap(True)
-        column.addWidget(self.quantity)
-        line(column)
+        batch.addWidget(self.quantity)
+        line(batch)
         self.crease = combo("Fold lines", ["Crease by hand", "Use scoring tool"], self.edit)
-        column.addWidget(self.crease)
+        batch.addWidget(self.crease)
+        column.addWidget(self.single_batch)
         column.addWidget(label("Front stencil", "section"))
         self.greeting = QLineEdit()
         self.greeting.setAccessibleName("Front stencil greeting")
@@ -489,6 +636,7 @@ class MainWindow(QMainWindow):
         if not title:
             row.addStretch()
         column.addWidget(strip)
+        return strip
 
     def change_pack(self):
         stock = list(INSERT_STOCKS)[self.pack.currentIndex()]
@@ -531,6 +679,7 @@ class MainWindow(QMainWindow):
         self.opening.setValue(100)
 
     def reset(self):
+        self.preset_names[self.draft] = ""
         self.apply(sample(self.card.template))
 
     def color(self, key, color):
@@ -544,6 +693,9 @@ class MainWindow(QMainWindow):
 
     def apply(self, card):
         self.show_test(False)
+        if self.paired:
+            # Presets supply a front. The sheet owns paper, scoring and quantities.
+            card = self.job.with_card(self.half, card).cards[self.half]
         self.card = card
         self.rebuild_stock()
         for field, index in ((self.size, list(SIZES).index(card.size)),
@@ -582,6 +734,13 @@ class MainWindow(QMainWindow):
 
     def refresh(self):
         card = self.card
+        self.shared.setVisible(self.paired)
+        self.tab_bar.setVisible(self.paired)
+        self.match.setVisible(self.paired)
+        for widget in (self.single_size, self.fold_group, self.card_colors, self.single_batch,
+                       self.fit, self.title):
+            widget.setVisible(not self.paired)
+        self.edit_heading.setText(f"{HALVES[self.half]} card" if self.paired else "Customize")
         self.inner_label.setVisible(card.trifold)
         self.inner.setVisible(card.trifold)
         self.sheet.setToolTip(stock_label(card.front_stock))
@@ -599,7 +758,8 @@ class MainWindow(QMainWindow):
         self.export_button.setText(f"Export {card.quantity} cards" if card.quantity > 1 else "Export files")
         self.reverse.setVisible(card.insert_stock == FOIL)
         self.grain_bar.setVisible(card.insert_stock == FOIL)
-        self.light_bar.setVisible(card.insert_stock == FOIL and not self.preview.flat)
+        self.light_bar.setVisible(card.insert_stock == FOIL and
+                                  (not self.preview.flat or (self.paired and self.letter_view == 1)))
         self.pairs.setVisible(card.insert_stock == FOIL and not card.trifold)
         self.pairs.model().item(2).setEnabled(card.can_cut_four)
         with QSignalBlocker(self.pairs):
@@ -665,6 +825,8 @@ class MainWindow(QMainWindow):
         if card.insert == card.paper:
             note = "Choose contrasting papers to see the design."
         self.description.setText(error or note)
+        if self.paired:
+            self.refresh_letter()
 
     def read_presets(self):
         try:
@@ -674,7 +836,9 @@ class MainWindow(QMainWindow):
             return None
 
     def save(self):
-        name, ok = QInputDialog.getText(self, "Save preset", "Preset name", text=self.card.title)
+        title = f"Save {HALVES[self.half].lower()} card" if self.paired else "Save preset"
+        name, ok = QInputDialog.getText(self, title, "Preset name",
+                                       text=self.preset_names[self.draft] or self.card.title)
         name = name.strip()
         if not ok or not name:
             return
@@ -686,16 +850,152 @@ class MainWindow(QMainWindow):
         saved[name] = self.card
         try:
             write_presets(saved)
+            self.preset_names[self.draft] = name
+            if self.paired:
+                self.refresh_letter()
             self.description.setText("Preset saved")
         except OSError as error:
             QMessageBox.warning(self, "Cannot save preset", str(error))
 
-    def pair_cards(self):
-        saved = self.read_presets()
-        if saved is not None:
-            dialog = PairDialog(self.card, saved, self)
-            dialog.exec()
-            dialog.deleteLater()
+    @property
+    def draft(self):
+        return self.half if self.paired else 2
+
+    def change_mode(self):
+        if self.pair_button.isChecked() == self.paired:
+            return
+        self.remember_view()
+        self.paired = self.pair_button.isChecked()
+        if self.paired:
+            self.single = self.card
+            if self.job is None:
+                self.job = LetterPair(self.card, self.card, score=self.card.score)
+                self.foil_views[0:2] = [self.foil_views[2]] * 2
+                self.preset_names[:2] = [self.preset_names[2]] * 2
+                with QSignalBlocker(self.sheet_fold):
+                    self.sheet_fold.setCurrentIndex(int(self.job.score))
+        self.view_buttons.button(1).setText("Sheet" if self.paired else "Cut layout")
+        self.view_buttons.button(2).setVisible(self.paired)
+        self.show_preview.setText("3D card" if self.paired else "3D preview")
+        self.presets.setText("Load preset" if self.paired else "Presets")
+        self.presets.setToolTip("")
+        self.save_button.setToolTip("")
+        self.description.setStyleSheet("")
+        anchor = self.paper_heading if self.paired else self.version_anchor
+        self.inspector_layout.removeWidget(self.version_controls)
+        self.inspector_layout.insertWidget(self.inspector_layout.indexOf(anchor), self.version_controls)
+        self.restore_card()
+        self.switch(self.letter_view if self.paired else self.single_view)
+        self.controls.verticalScrollBar().setValue(0)
+
+    def remember_view(self):
+        self.foil_views[self.draft] = (
+            self.light.value(), self.grain.value(), self.reverse.currentIndex())
+
+    def update_sheet_light(self):
+        if self.paired:
+            self.remember_view()
+            self.sheet_preview.lighting = self.foil_views[:2]
+            self.sheet_preview.update()
+
+    def restore_card(self):
+        card = self.job.cards[self.half] if self.paired else self.single
+        light, grain, reverse = self.foil_views[self.draft]
+        with QSignalBlocker(self.light), QSignalBlocker(self.grain):
+            self.light.setValue(light)
+            self.grain.setValue(grain)
+        self.preview.light, self.preview.grain = light/100, grain/100
+        self.reverse.setCurrentIndex(reverse)
+        self.update_sheet_light()
+        row = ENTRIES.index(card.template)
+        with QSignalBlocker(self.gallery):
+            self.gallery.setCurrentRow(row)
+        if not self.gallery.isRowHidden(row):
+            self.gallery.scrollToItem(self.gallery.currentItem())
+        self.apply(card)
+
+    def change_half(self, index):
+        if self.paired and self.half != index:
+            self.remember_view()
+            self.half = index
+            self.restore_card()
+
+    def swap_cards(self):
+        self.remember_view()
+        self.job = replace(self.job, top=self.job.bottom, bottom=self.job.top)
+        self.foil_views[0], self.foil_views[1] = self.foil_views[1], self.foil_views[0]
+        self.preset_names[0], self.preset_names[1] = self.preset_names[1], self.preset_names[0]
+        self.half = 1-self.half
+        self.restore_card()
+
+    def match_inserts(self):
+        other = 1-self.half
+        card = replace(self.job.cards[other], insert_stock=self.card.insert_stock, insert=self.card.insert)
+        self.job = self.job.with_card(other, card)
+        self.refresh_letter()
+
+    def change_sheet(self):
+        if not self.paired:
+            return
+        self.job = replace(self.job, sets=self.sets.value(), fill=self.fill.currentIndex() == 0,
+                           score=bool(self.sheet_fold.currentIndex()))
+        self.card = replace(self.card, score=self.job.score)
+        with QSignalBlocker(self.crease):
+            self.crease.setCurrentIndex(int(self.job.score))
+        self.refresh()
+
+    def refresh_letter(self):
+        self.job = self.job.with_card(self.half, self.card)
+        cards = self.job.cards
+        self.halves.button(self.half).setChecked(True)
+        self.presets.setToolTip(f"Load a preset into the {HALVES[self.half].lower()} card")
+        self.save_button.setToolTip(f"Save the {HALVES[self.half].lower()} card as a preset")
+        self.sheet_preview.job = self.job
+        self.sheet_preview.active = self.half
+        self.sheet_preview.update()
+        errors = []
+        for i, card in enumerate(cards):
+            error = pattern(card).front.error
+            self.halves.button(i).set_card(card, error, self.preset_names[i])
+            if error:
+                errors.append(f"{HALVES[i]} card — {error}")
+        self.export_button.setEnabled(not errors)
+        self.export_button.setText(f"Export {2*self.job.sets} cards")
+        different = len({(c.insert_stock, c.insert.lower()) for c in cards}) > 1
+        self.match.setEnabled(different)
+        self.match.setText("Use for both" if different else "Same on both")
+        pages = self.job.inserts()
+        total = sum(page.pieces*page.repeats for page in pages)
+        spare = total - 2*self.job.sets
+        count = sum(page.repeats for page in pages)
+        large = any(card.can_cut_four for card in cards)
+        self.fill.setEnabled(large)
+        with QSignalBlocker(self.fill):
+            self.fill.setItemText(0, "4 per Letter sheet" if large else "1 per 6 × 6 sheet")
+            self.fill.setCurrentIndex(0 if self.job.fill or not large else 1)
+        totals = f"{2*self.job.sets} cards  ·  {total} inserts"
+        if spare:
+            totals += f"  ·  {spare} spare" + ("s" if spare > 1 else "")
+        self.totals.setText(totals)
+        stock = f"{count} insert sheet" + ("s" if count != 1 else "")
+        if large and self.job.fill:
+            stock += " · 4 per color" if all(c.can_cut_four for c in cards) else " · 4 on Letter, 1 on 6 × 6"
+        elif not large:
+            stock += " · Letter fits 4 per sheet"
+        self.sheet_hint.setText(stock)
+        self.legend.setText("Orange · Cut at 5½ in     Blue · " + ("Score" if self.job.score else "Fold") + " at 4¼ in")
+        self.legend.setWordWrap(True)
+        self.subtitle.setText(f"{HALVES[self.half]}  ·  {self.card.title}  ·  {pattern(self.card).openings} openings")
+        if self.letter_view == 1:
+            note = "Click either half to edit it. Colors show the inserts."
+        elif self.letter_view == 2:
+            note = stock
+        else:
+            note = "Slide to open the selected card"
+        if self.letter_view != 2 and self.card.insert.lower() == self.card.paper.lower():
+            note = "Choose a contrasting insert to see the design."
+        self.description.setText(errors[0] if errors else note)
+        self.description.setStyleSheet("color:#ad3c30" if errors else "")
 
     def open_presets(self):
         saved = self.read_presets()
@@ -705,14 +1005,17 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Presets", "Use Save preset to keep your first card.")
             return
         menu = QMenu(self)
+        if self.paired:
+            menu.addSection(f"Load into {HALVES[self.half].lower()} card")
         for name in sorted(saved, key=str.casefold):
             menu.addAction(name.replace("&", "&&")).setData(name)
         action = menu.exec(self.presets.mapToGlobal(self.presets.rect().bottomLeft()))
-        if action:
-            self.load(saved[action.data()])
+        if action and action.data() in saved:
+            self.load(saved[action.data()], action.data())
         menu.deleteLater()
 
-    def load(self, card):
+    def load(self, card, name=""):
+        self.preset_names[self.draft] = name
         self.collection.setCurrentIndex(0)
         self.search.clear()
         self.level.setCurrentIndex(0)
@@ -730,6 +1033,10 @@ class MainWindow(QMainWindow):
                 target = export_sample(Path(folder))
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
                 return
+            if self.paired:
+                target = export_pair(self.job, Path(folder))
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(target / "Start here.html")))
+                return
             target = export(self.card, Path(folder))
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Cannot export", str(error))
@@ -739,146 +1046,3 @@ class MainWindow(QMainWindow):
                                 "Upload each SVG separately in Design Space. "
                                 "The files already include the selected quantities per sheet.")
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
-
-
-class PairDialog(QDialog):
-    """Make a Letter sheet without changing either preset or the open card."""
-    def __init__(self, current, saved, parent):
-        super().__init__(parent)
-        self.setWindowTitle(TITLE)
-        self.resize(884, 662)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-        board, left = box(name="board", margins=(20, 22, 20, 20), gap=12)
-        layout.addWidget(board, 1)
-        switches, row = box(QHBoxLayout, "switches", (3, 3, 3, 3), 2)
-        self.tabs = QButtonGroup(self)
-        for i, text in enumerate(("White sheet", "Inserts")):
-            pick = button(text, self.switch, style="switch")
-            pick.setCheckable(True)
-            self.tabs.addButton(pick, i)
-            pick.setChecked(i == 0)
-            row.addWidget(pick, 1)
-        left.addWidget(switches)
-        self.preview = PairPreview()
-        left.addWidget(self.preview, 1)
-        self.legend = label("", "muted")
-        self.legend.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        left.addWidget(self.legend)
-
-        side, column = box(margins=(24, 24, 24, 20), gap=9)
-        side.setFixedWidth(385)
-        layout.addWidget(side)
-        column.addWidget(label(TITLE, "title"))
-        note = label("One white 8½ × 11 in sheet makes two single folds. Only the fronts are used. Saved presets stay unchanged.", "muted")
-        note.setWordWrap(True)
-        column.addWidget(note)
-        self.sources = []
-        self.notes = []
-        for half in HALVES:
-            column.addWidget(label(half + " card"))
-            choice = combo(half + " card", [])
-            choice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            choice.addItem("Current · " + current.title, current)
-            for name in sorted(saved, key=str.casefold):
-                choice.addItem("Preset · " + name, saved[name])
-            choice.insertSeparator(choice.count())
-            for template in sorted(TEMPLATES, key=lambda item: item["title"]):
-                base = sample(template, current.variant)
-                choice.addItem("Design · " + base.title, replace(base, insert=current.insert,
-                                                                insert_stock=current.insert_stock))
-            column.addWidget(choice)
-            self.sources.append(choice)
-            detail = label("", "muted")
-            column.addWidget(detail)
-            self.notes.append(detail)
-        if len(saved) > 1:
-            self.sources[0].setCurrentIndex(1)
-        self.sources[1].setCurrentIndex(2 if len(saved) != 1 else 1)
-        line(column)
-        column.addWidget(label("Insert paper"))
-        self.paper = combo("Shared insert paper", ["Use each card’s paper"])
-        for name, color in PACKS[FOIL].items():
-            self.paper.addItem("Primary Foil · " + name + " for both", color)
-        column.addWidget(self.paper)
-        self.fill = combo("Letter inserts", ["Fill Letter sheets · 4 per color", "Exact quantity"])
-        column.addWidget(self.fill)
-        self.fold = combo("Pair fold lines", ["Crease by hand · 1 mm fold marks", "Use scoring tool"])
-        self.fold.setCurrentIndex(int(all(choice.currentData().score for choice in self.sources)))
-        column.addWidget(self.fold)
-        sets, row = box(QHBoxLayout)
-        row.addWidget(label("White sheets"))
-        row.addStretch()
-        self.sets = QSpinBox()
-        self.sets.setAccessibleName("White sheets")
-        self.sets.setRange(1, 50)
-        row.addWidget(self.sets)
-        column.addWidget(sets)
-        self.totals = label("", "section")
-        column.addWidget(self.totals)
-        self.hint = label("", "muted")
-        self.hint.setWordWrap(True)
-        column.addWidget(self.hint)
-        column.addStretch()
-        actions, row = box(QHBoxLayout)
-        row.addWidget(button("Cancel", self.reject))
-        self.submit = button("Export sheet", self.save_files, "export", "primary")
-        row.addWidget(self.submit, 1)
-        column.addWidget(actions)
-        for choice in (*self.sources, self.paper, self.fill, self.fold):
-            choice.currentIndexChanged.connect(self.refresh)
-        self.sets.valueChanged.connect(self.refresh)
-        self.refresh()
-
-    def switch(self):
-        self.preview.backing = self.tabs.checkedId() == 1
-        self.legend.setText("Each layout shows one sheet" if self.preview.backing else
-                            "Orange · Cut at 5½ in       Blue · Fold at 4¼ in")
-        self.preview.update()
-
-    def refresh(self):
-        originals = [source.currentData() for source in self.sources]
-        if color := self.paper.currentData():
-            originals = [replace(c, insert_stock=FOIL, insert=color) for c in originals]
-        self.job = LetterPair(*originals, self.sets.value(), not self.fill.currentIndex(),
-                              bool(self.fold.currentIndex()))
-        self.preview.job = self.job
-        self.switch()
-        self.fill.setVisible(any(c.can_cut_four for c in self.job.cards))
-        messages = []
-        for half, note, card in zip(HALVES, self.notes, self.job.cards):
-            note.setText(f"{card.title}  ·  {card.insert_stock}  ·  {color_name(card.insert)}")
-            if error := pattern(card).front.error:
-                messages.append(f"{half} — {error}")
-        pages = self.job.inserts()
-        total = sum(page.pieces*page.repeats for page in pages)
-        count = self.job.sets*2
-        spare = total - count
-        inserts = sum(page.repeats for page in pages)
-        total_text = f"{count} cards  ·  {total} inserts"
-        if spare:
-            total_text += f"  ·  {spare} spare" + ("s" if spare > 1 else "")
-        self.totals.setText(total_text)
-        self.submit.setEnabled(not messages)
-        note = f"{inserts} insert sheet" + ("s" if inserts > 1 else "")
-        if len(pages) == 1 and pages[0].pieces == 4:
-            note += " · 2 × 2 layout"
-        elif all(page.pieces == 1 for page in pages):
-            note += " · 1 insert per sheet"
-        if any(pattern(c).fine for c in self.job.cards):
-            note += "\nFine details · Test on scrap first."
-        self.hint.setText("\n".join(messages) or note)
-        self.hint.setStyleSheet("color:#ad3c30" if messages else "color:#61746d")
-
-    def save_files(self):
-        folder = QFileDialog.getExistingDirectory(self, "Create a two-card folder in…")
-        if not folder:
-            return
-        try:
-            target = export_pair(self.job, Path(folder))
-        except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Cannot export", str(error))
-            return
-        self.accept()
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(target / "Start here.html")))

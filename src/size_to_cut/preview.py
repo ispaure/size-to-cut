@@ -1,7 +1,7 @@
 """Perspective projection of hinged, rigid paper panels and the flat cutting layout."""
 from math import cos, pi, sin
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QColor, QLinearGradient, QPainter, QPen,
                            QPolygonF, QTransform)
 from PySide6.QtWidgets import QWidget
@@ -180,12 +180,29 @@ def draw_pages(p, area, pages):
 
 class PairPreview(QWidget):
     """Both fronts in their final positions on the full, unfolded sheet."""
+    halfSelected = Signal(int)
+
     def __init__(self):
         super().__init__()
         self.job = None
         self.backing = False
-        self.setMinimumSize(310, 340)
+        self.active = 0
+        self.lighting = [(50, 70, 0)] * 2
+        self.setMinimumSize(230, 195)
         self.setAccessibleName("Letter sheet preview")
+
+    def sheet_rect(self):
+        width, height = STOCK_SIZES[LETTER]
+        scale = min((self.width()-18)/width, (self.height()-18)/height)
+        return QRectF((self.width()-width*scale)/2, (self.height()-height*scale)/2,
+                      width*scale, height*scale)
+
+    def mousePressEvent(self, event):
+        if (not self.backing and event.button() == Qt.MouseButton.LeftButton
+                and self.sheet_rect().contains(event.position())):
+            self.halfSelected.emit(int(event.position().y() >= self.height()/2))
+            return
+        super().mousePressEvent(event)
 
     def paintEvent(self, event):
         if self.job is None:
@@ -198,16 +215,21 @@ class PairPreview(QWidget):
                 draw_pages(p, area, self.job.inserts())
                 return
             width, height = STOCK_SIZES[LETTER]
-            scale = min(area.width()/width, area.height()/height)
-            p.translate((self.width()-width*scale)/2, (self.height()-height*scale)/2)
+            rect = self.sheet_rect()
+            scale = rect.width()/width
+            p.translate(rect.topLeft())
             p.scale(scale, scale)
             p.fillRect(QRectF(1.5, 2, width, height), QColor(0, 0, 0, 18))
             p.fillRect(QRectF(0, 0, width, height), QColor("white"))
             for i, card in enumerate(self.job.cards):
                 p.save()
                 p.translate(card.width, i*card.height)
-                cover(p, pattern(card).front, card)
+                light, grain, _ = self.lighting[i]
+                cover(p, pattern(card).front, card, light=light/100, grain=grain/100)
                 p.restore()
+            p.setPen(QPen(QColor("#166451"), 3/scale))
+            p.drawLine(QPointF(-3/scale, self.active*height/2),
+                       QPointF(-3/scale, (self.active+1)*height/2))
             p.setPen(QPen(QColor("#3485df"), 1.5/scale, Qt.PenStyle.DashLine))
             p.drawLine(QPointF(width/2, 0), QPointF(width/2, height))
             p.setPen(QPen(QColor("#c35732"), 1.8/scale))

@@ -72,17 +72,24 @@ Save each version with your own greeting and paper choices to combine them in **
 
 ### Two R20 cards on one white sheet
 
-1. Click **2 on Letter**. Pick the **Top card** and **Bottom card** from saved presets,
-   your current card or the design list. The app uses each front on a white R20 single
-   fold and leaves your original presets unchanged.
-2. Choose the paper for each insert or select one **Primary Foil** color for both.
-   **Fill Letter sheets** cuts four per color. With one white sheet you get two cards
-   and two matching spares. Set **White sheets** to **2** for four cards and no spares.
-   **Exact quantity** cuts only the inserts needed. Each 6 × 6 Essentials sheet makes one.
-3. Check **White sheet** and **Inserts**, then click **Export sheet**. Follow the
-   illustrated guide. Upload **two-cards.svg** at 8½ × 11 in on a regular 12 × 12 in mat.
-   Match the paper's top left corner to the layout on the mat grid. Keep the exact size.
-4. The existing paper edges form the outside. A single horizontal cut at 5½ in separates
+1. Select **2 on Letter** in the main editor. Both halves start with your current design.
+   Click **Top** or **Bottom**, or click a half in **Sheet**. Pick a gallery design or
+   **Load preset**. Only the selected card changes. Each front can have its own version,
+   size of artwork, border, greeting, font, backing, insert paper and color.
+2. Use **3D card** to open the selected card. The swap button exchanges the halves.
+   **Save preset** saves the selected card. Switching to **Single card** and back keeps
+   your drafts until you close the app. Both cards use a white R20 single fold and
+   share the sheet count and crease method.
+3. Choose **Primary Foil** and click **Use for both** to match the inserts.
+   Under **Shared sheet**, **Insert packing** defaults to **4 per Letter sheet**.
+   One white sheet makes two cards, leaving two spare inserts of the same color.
+   Two different foil colors need a sheet each and make eight inserts. Choose
+   **Exact quantity** to skip spares. Each 6 × 6 Essentials sheet makes one insert.
+4. Check **Sheet** and **Inserts**, then click **Export 2 cards** for one white sheet.
+   Follow the illustrated guide. Upload **two-cards.svg** at 8½ × 11 in on a regular
+   12 × 12 in mat. Match the paper's top left corner to the layout on the mat grid.
+   Keep the exact size.
+5. The existing paper edges form the outside. A single horizontal cut at 5½ in separates
    the two cards. Fold each at 4¼ in. The hand-fold file includes a 1 mm fold mark at
    the top and bottom of the sheet. With machine scoring, change the vertical blue line
    to **Score** and **Attach** it to the card. Test alignment on scrap first.

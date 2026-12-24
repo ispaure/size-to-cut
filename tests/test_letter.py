@@ -8,6 +8,8 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from tests import support
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtSvg import QSvgRenderer
 from size_to_cut.app import create_application
 from size_to_cut.cards import Card, DESIGNS, ESSENTIALS, FOIL, LETTER, SMALL, load_presets, write_presets
@@ -15,7 +17,7 @@ from size_to_cut.export import export, path_data
 from size_to_cut.geometry import pattern
 from size_to_cut.letter import LetterPair, export_pair
 from size_to_cut.stock import PACKS
-from size_to_cut.window import MainWindow, PairDialog
+from size_to_cut.window import MainWindow
 
 
 class LetterTests(unittest.TestCase):
@@ -128,34 +130,157 @@ class LetterTests(unittest.TestCase):
             export_pair(LetterPair(self.first, bad), self.folder)
         self.assertEqual(list(self.folder.iterdir()), [])
 
-    def test_pair_dialog_saved_presets_and_foil_override(self):
+    def editor(self):
         editor = MainWindow()
         self.addCleanup(editor.close)
-        original = editor.card
-        saved = {"Alice": replace(self.first, size="5 × 7", trifold=True, copies=10),
-                 "Bob": replace(self.second, insert_stock=ESSENTIALS)}
-        dialog = PairDialog(original, saved, editor)
-        self.addCleanup(dialog.close)
-        dialog.show()
+        editor.show()
+        editor.load(self.first)
+        editor.pair_button.click()
         self.app.processEvents()
-        self.assertEqual(dialog.job.top, saved["Alice"])
-        self.assertEqual(dialog.job.bottom, saved["Bob"])
-        dialog.paper.setCurrentIndex(1)
-        dialog.sets.setValue(2)
-        self.assertIn("4 cards", dialog.totals.text())
-        self.assertIn("1 insert sheet", dialog.hint.text())
-        for card in dialog.job.cards:
-            self.assertEqual((card.size, card.trifold, card.copies), ("R20", False, 1))
-        dialog.tabs.button(1).click()
-        self.assertTrue(dialog.preview.backing)
-        self.assertFalse(dialog.grab().isNull())
-        self.assertEqual(editor.card, original)
-        self.assertTrue(saved["Alice"].trifold)
-        self.assertEqual(saved["Bob"].insert_stock, ESSENTIALS)
+        return editor
+
+    def test_pair_edits_are_independent_and_modes_keep_drafts(self):
+        editor = self.editor()
+        self.assertTrue(editor.paired)
+        self.assertTrue(editor.controls.isVisible())
+        self.assertTrue(editor.gallery.isVisible())
+        self.assertTrue(editor.sheet_preview.isVisible())
+        self.assertTrue(editor.tab_bar.isVisible())
+        editor.load(replace(self.second, size="5 × 7", trifold=True, copies=10))
+        editor.greeting.setText("ALICE")
+        editor.scale.setValue(78)
+        editor.versions.button(0).click()
+        editor.mount.setCurrentIndex(1)
+        editor.font.setCurrentIndex(1)
+        editor.grain.setValue(15)
+        top = editor.card
+        self.assertEqual((top.size, top.trifold, top.copies), ("R20", False, 1))
+        self.assertEqual(top.variant, "Simple")
+        editor.halves.button(1).click()
+        self.assertEqual(editor.grain.value(), 70)
+        editor.gallery.setCurrentRow(3)
+        editor.greeting.setText("BOB")
+        editor.border.setCurrentIndex(1)
+        editor.grain.setValue(42)
+        editor.choose_stock(3)
+        bottom = editor.card
+        self.assertEqual(bottom.variant, "Complex")
+        self.assertNotEqual(top.design, bottom.design)
+        self.assertEqual(editor.job.cards, (top, bottom))
+        editor.halves.button(0).click()
+        self.assertEqual(editor.card, top)
+        self.assertEqual(editor.greeting.text(), "ALICE")
+        self.assertEqual(editor.scale.value(), 78)
+        self.assertEqual(editor.grain.value(), 15)
+        editor.swap.click()
+        self.assertEqual(editor.job.cards, (bottom, top))
+        self.assertEqual(editor.half, 1)
+        editor.single_button.click()
+        self.assertEqual(editor.card, self.first)
+        self.assertFalse(editor.shared.isVisible())
+        editor.greeting.setText("SINGLE")
+        editor.pair_button.click()
+        self.assertEqual(editor.job.cards, (bottom, top))
+        self.assertEqual(editor.card, top)
+        editor.reset()
+        self.assertEqual(editor.job.cards[0], bottom)
+        editor.single_button.click()
+        self.assertEqual(editor.greeting.text(), "SINGLE")
+
+    def test_preset_actions_follow_selected_tab(self):
+        editor = self.editor()
+        top = editor.job.cards[0]
+        editor.halves.button(1).click()
+        with patch.object(editor, "read_presets", return_value={"Joy": self.second}), \
+                patch("size_to_cut.window.QMenu.exec", autospec=True) as menu:
+            menu.return_value.data.return_value = "Joy"
+            editor.presets.click()
+        self.assertEqual(editor.card.design, self.second.design)
+        self.assertEqual(editor.halves.button(1).preset, "Joy")
+        editor.greeting.setText("PEACE")
+        with patch.object(editor, "read_presets", return_value={}), \
+                patch("size_to_cut.window.QInputDialog.getText", return_value=("For Sam", True)), \
+                patch("size_to_cut.window.write_presets") as save:
+            editor.save_button.click()
+        save.assert_called_once_with({"For Sam": editor.job.cards[1]})
+        editor.swap.click()
+        self.assertEqual(editor.halves.button(0).preset, "For Sam")
+        self.assertEqual(editor.job.cards[1], top)
+        self.assertEqual(editor.halves.button(1).preset, "")
+
+    def test_narrow_window_keeps_tabs_and_sheet_controls_readable(self):
+        editor = self.editor()
+        editor.resize(920, 630)
+        self.app.processEvents()
+        for tab in editor.halves.buttons():
+            self.assertGreaterEqual(tab.height(), 50)
+        self.assertEqual(editor.controls.horizontalScrollBar().maximum(), 0)
+
+    def test_sheet_click_preset_and_export(self):
+        editor = self.editor()
+        rect = editor.sheet_preview.sheet_rect()
+        QTest.mouseClick(editor.sheet_preview, Qt.MouseButton.LeftButton,
+                         pos=QPoint(round(rect.center().x()), round(rect.bottom()-20)))
+        self.assertEqual(editor.half, 1)
+        editor.load(replace(self.second, insert_stock=ESSENTIALS, greeting="MERRY"))
+        self.assertEqual(editor.job.cards[0].design, self.first.design)
+        editor.halves.button(0).click()
+        editor.match.click()
+        editor.sets.setValue(2)
+        self.assertEqual(editor.job.cards[1].insert, self.first.insert)
+        self.assertEqual(editor.job.cards[1].insert_stock, FOIL)
+        self.assertEqual(editor.job.cards[1].greeting, "MERRY")
+        self.assertIn("4 cards", editor.totals.text())
+        self.assertIn("1 insert sheet", editor.sheet_hint.text())
+        editor.view_buttons.button(2).click()
+        self.assertTrue(editor.sheet_preview.backing)
+        self.assertFalse(editor.sheet_preview.grab().isNull())
+        editor.view_inside()
+        self.assertFalse(editor.preview.flat)
+        self.assertTrue(editor.preview.isVisible())
+        self.assertEqual(editor.preview.opening, 100)
         with patch("size_to_cut.window.QFileDialog.getExistingDirectory", return_value=str(self.folder)), \
                 patch("size_to_cut.window.QDesktopServices.openUrl"):
-            dialog.submit.click()
-        self.assertTrue((self.folder/"two-r20"/"two-cards.svg").exists())
+            editor.export_button.click()
+        folder = self.folder / "two-r20"
+        self.assertTrue((folder / "two-cards.svg").exists())
+        self.assertEqual(ET.parse(folder / "insert-1.svg").getroot()[0].get("d").count("Z"), 4)
+
+    def test_packing_defaults_and_shared_choices_survive_card_changes(self):
+        editor = self.editor()
+        self.assertEqual(editor.fill.currentIndex(), 0)
+        self.assertEqual([p.pieces for p in editor.job.inserts()], [4])
+        self.assertIn("2 spares", editor.totals.text())
+        editor.choose_stock(4)
+        self.assertEqual([p.pieces for p in editor.job.inserts()], [4, 4])
+        editor.fill.setCurrentIndex(1)
+        editor.sheet_fold.setCurrentIndex(1)
+        editor.sets.setValue(3)
+        editor.halves.button(1).click()
+        editor.load(self.second)
+        self.assertFalse(editor.job.fill)
+        self.assertTrue(editor.job.score)
+        self.assertTrue(editor.card.score)
+        self.assertEqual(editor.job.sets, 3)
+        self.assertEqual([p.pieces for p in editor.job.inserts()], [3, 3])
+        editor.pack.setCurrentIndex(0)
+        editor.match.click()
+        self.assertFalse(editor.fill.isEnabled())
+        self.assertEqual([p.pieces for p in editor.job.inserts()], [1])
+        editor.pack.setCurrentIndex(1)
+        self.assertTrue(editor.fill.isEnabled())
+        self.assertEqual(editor.fill.currentIndex(), 1)
+        self.assertFalse(editor.job.fill)
+
+    def test_invalid_stencil_on_other_tab_blocks_export(self):
+        editor = self.editor()
+        editor.greeting.setText("W"*40)
+        editor.halves.button(1).click()
+        self.assertFalse(editor.export_button.isEnabled())
+        self.assertIn("Top card", editor.description.text())
+        editor.halves.button(0).click()
+        editor.greeting.clear()
+        self.assertTrue(editor.export_button.isEnabled())
 
     def test_single_editor_can_save_four_up_foil(self):
         editor = MainWindow()

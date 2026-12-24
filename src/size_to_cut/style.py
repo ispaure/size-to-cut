@@ -38,9 +38,13 @@ QPushButton#primary:hover {background:#0c4d3d;}
 QPushButton#primary:disabled {background:#839e95; border-color:#839e95;}
 QPushButton#text {background:transparent; color:#126451; border:0; padding:4px;}
 QPushButton#text:hover {background:#deebe3;}
+QPushButton#text:disabled {color:#668079;}
 QPushButton#switch {color:#586863; border:0; background:transparent; padding:5px 11px;}
 QPushButton#switch:checked {color:#124c40; background:white; border:1px solid #d8ddd7;}
 QWidget#switches {background:#e1e3dd; border-radius:9px;}
+QWidget#shared {background:#eef4f0; border-radius:10px;}
+QPushButton#cardTab {min-height:56px; padding:0; border:1px solid #d2d9d5; border-radius:9px;}
+QPushButton#cardTab:checked {background:#e5f2ec; border:2px solid #166451;}
 QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus, QPushButton:focus {border-color:#238167;}
 QListView {border:0; outline:0;}
 QScrollBar:vertical {width:7px; background:transparent;}

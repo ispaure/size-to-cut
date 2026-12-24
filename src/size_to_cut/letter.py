@@ -26,6 +26,9 @@ class LetterPair:
         if type(self.sets) is not int or not 1 <= self.sets <= 50:
             raise ValueError("Choose between 1 and 50 sheets.")
 
+    def with_card(self, half, card):
+        return replace(self, top=card) if half == 0 else replace(self, bottom=card)
+
     @property
     def cards(self):
         # Normalize copies for this job only. Both original presets stay intact.
