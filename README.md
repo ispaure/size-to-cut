@@ -4,6 +4,20 @@ Make Christmas and everyday cards from flat cardstock and a contrasting insert. 
 edit the colors and greeting, then drag the slider to see a single fold or a two-stage tri-fold.
 The app runs locally on macOS, Windows and Linux.
 
+## Requirements
+
+macOS, Windows or Linux, with internet access on first launch. The Windows and Linux launchers
+have only been checked statically, not run on those systems.
+
+### Build tools
+
+- Python 3.12.2 with PySide6 6.12.0, installed by the launcher from `uv.lock`
+- uv 0.13.4, installed by the launcher if missing
+- Git, to clone with the commonUtils submodule
+- [Build Deployment Manager](https://github.com/ispaure/build-deployment-manager), for tests and release ZIPs (version not pinned in the repo)
+
+See the [development notes](https://github.com/ispaure/size-to-cut/blob/main/docs/development.md).
+
 ## Get started
 
 Download [release.zip](https://github.com/ispaure/size-to-cut/releases/latest/download/release.zip)
